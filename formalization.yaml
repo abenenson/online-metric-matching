@@ -1,0 +1,31 @@
+version: "v0.4"
+project:
+  name: "A (log k)^{4/3+o(1)}-competitive algorithm for online metric matching"
+  description: "Lean 4 verifies one randomized online metric matching program with logarithmic exponent 4/3 and iterated logarithmic exponent 11."
+  authors: [Adam Benenson]
+  responsible_maintainers: [Adam Benenson]
+  license: Apache-2.0
+classification:
+  arxiv: [cs.DS]
+  msc2020: [68W27, 68W20]
+sources:
+  - id: online-metric-matching
+    title: "A (log k)^{4/3+o(1)}-competitive algorithm for online metric matching"
+    authors: [Adam Benenson]
+    type: preprint
+    relationship: formalizes
+    path: paper/online-metric-matching.pdf
+status:
+  scope: "Lean proves that one program works in every metric space, with a polynomial total time bound on every tape and an expected cost bound for each fixed feasible history. Polynomial time here means polynomially many operations on exact reals, not polynomially many bit operations."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+  main_results:
+    - declaration: OnlineMetricMatching.PaperResults.polynomialMatchingBound
+      file: OnlineMetricMatching/PaperResults.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+    - declaration: OnlineMetricMatching.PaperResults.matchingBound
+      file: OnlineMetricMatching/PaperResults.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]

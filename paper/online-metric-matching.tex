@@ -1,0 +1,2357 @@
+% =============================================================================
+% Standalone article preamble.
+% Compatible with BOTH tectonic (XeTeX) and arXiv pdflatex.
+% Load order matters: amsmath + amsthm MUST precede newtxmath.
+% =============================================================================
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.05in,top=1.0in,bottom=1.05in,headheight=22pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm}
+\usepackage[tt=false,type1=true]{libertine}
+\usepackage[varqu]{zi4}% Inconsolata monospace, as ACM acmart pairs it with Libertine
+\usepackage[libertine]{newtxmath}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage[tableposition=top,font=small,labelfont=bf,skip=0.45\baselineskip]{caption}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,decorations.pathreplacing,fit}
+
+% --- Editorial Palette (restrained, print-safe, colorblind-safe) ---
+\definecolor{ink}{HTML}{1B2430}
+\definecolor{accent}{HTML}{0E4D64}
+\definecolor{warm}{HTML}{914216}
+\definecolor{slate}{HTML}{475569}
+\definecolor{softbg}{HTML}{F5F7FA}
+\definecolor{rulegray}{HTML}{CBD5E1}
+
+\usepackage[colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent]{hyperref}
+\urlstyle{same}% bibliography URLs in the text font (LIPIcs style); the title footnote sets \urlstyle{tt} locally
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+
+% --- Section & Subsection Hierarchy ---
+% Keep the link destination and color special with the first line of the heading.
+\titleformat{\section}{\large\bfseries\color{ink}\ifvmode\nobreak\fi}{\thesection}{0.75em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{ink}\ifvmode\nobreak\fi}{\thesubsection}{0.65em}{}
+\titleformat{\subsubsection}[runin]{\normalsize\bfseries\color{ink}}{\thesubsubsection}{0.5em}{}[.]
+% Space above sections, subsections and paragraphs follows a 3 to 2 to 1 ratio.
+\titlespacing*{\section}{0pt}{1.35\baselineskip plus 0.25\baselineskip minus 0.1\baselineskip}{0.45\baselineskip}
+\titlespacing*{\subsection}{0pt}{0.9\baselineskip plus 0.2\baselineskip minus 0.1\baselineskip}{0.315\baselineskip}
+\titleformat{\paragraph}[runin]{\normalfont\normalsize\bfseries}{\theparagraph}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{0.45\baselineskip plus 0.15\baselineskip minus 0.1\baselineskip}{0.6em}
+% Floats are set once, so text around a figure or table is spaced like a subsection
+\setlength{\textfloatsep}{0.9\baselineskip plus 0.2\baselineskip minus 0.2\baselineskip}
+\setlength{\intextsep}{0.9\baselineskip plus 0.2\baselineskip minus 0.2\baselineskip}
+\setlength{\floatsep}{0.9\baselineskip plus 0.2\baselineskip minus 0.2\baselineskip}
+
+% --- Running Headers (plain page 1, clean subtle rule thereafter) ---
+% Define \Title and \ShortTitle before \begin{document}. Set pdftitle
+% separately to the full title as plain text without any line breaks.
+\title{\mdseries\color{ink}\Title}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height \headrulewidth\hfill}}
+\fancyhead[L]{\footnotesize\color{slate}\textsc{\ShortTitle}}
+\fancyhead[R]{}% single-sided preprint: no repeated author name
+\fancyfoot[C]{\footnotesize\color{slate}\thepage}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \fancyfoot[C]{\footnotesize\color{slate}\thepage}%
+}
+
+% --- Theorem Environments ---
+\newtheoremstyle{stierthm}{0.45\baselineskip plus 0.1\baselineskip minus 0.05\baselineskip}{0.45\baselineskip plus 0.1\baselineskip minus 0.05\baselineskip}{\itshape}{}{\bfseries\color{ink}}{.}{0.55em}{%
+  \thmname{#1}\thmnumber{ #2}\thmnote{ \normalfont\textmd{(#3)}}}
+\newtheoremstyle{stierdef}{0.45\baselineskip plus 0.1\baselineskip minus 0.05\baselineskip}{0.45\baselineskip plus 0.1\baselineskip minus 0.05\baselineskip}{\normalfont}{}{\bfseries\color{ink}}{.}{0.55em}{%
+  \thmname{#1}\thmnumber{ #2}\thmnote{ \normalfont\textmd{(#3)}}}
+
+\theoremstyle{stierthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+% Allow a page break before a theorem statement and keep its lines together.
+\usepackage{etoolbox}
+\makeatletter
+\newcommand{\keepstatement}{\interlinepenalty=10000 \clubpenalty=10000 \widowpenalty=10000 \predisplaypenalty=10000 \postdisplaypenalty=10000 \@itempenalty=10000 \@beginparpenalty=10000 }
+\makeatother
+\AtBeginEnvironment{theorem}{\keepstatement}\AtBeginEnvironment{proposition}{\keepstatement}\AtBeginEnvironment{lemma}{\keepstatement}\AtBeginEnvironment{corollary}{\keepstatement}\AtBeginEnvironment{definition}{\keepstatement}
+\theoremstyle{stierdef}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+% --- Clean Abstract Framing ---
+\renewenvironment{abstract}{%
+  \begin{center}\begin{minipage}{0.92\linewidth}%
+  {\color{rulegray}\hrule height 0.5pt}\vspace{0.75em}%
+  \small\noindent\textbf{\color{ink}Abstract.}\hspace{0.4em}\ignorespaces
+}{%
+  \par\vspace{0.75em}{\color{rulegray}\hrule height 0.5pt}%
+  \end{minipage}\end{center}\vspace{0.6em}%
+}
+
+% --- List Spacing ---
+\setlist{itemsep=0.3em,topsep=0.45em,parsep=0pt}
+
+% --- Collapse adjoining vertical spaces (single-column article) ---
+\makeatletter
+\newif\ifstierhere
+% A deferred top float replaces the discarded space above the first head.
+% Mark the heading at its end so a break just before its first line
+% cannot strand the mark. Of the two displayed heading levels, only
+% sections have the 0.45 trailing edge. Split a copy at the first
+% possible break to inspect just the first unbreakable text block.
+\newmarks\stiersection
+\newcommand{\stiermark}{%
+  \ifdim\@tempskipb=0.45\baselineskip
+    \marks\stiersection{\the\dimexpr1.35\stierpitch\relax}\nobreak
+  \fi}
+\newcommand{\stiertopsep}{%
+  \begingroup
+    \vbadness=\@M \vfuzz=\maxdimen
+    \setbox\z@=\copy\@outputbox
+    \setbox\tw@=\vsplit\z@ to\z@
+    % An initial colour special can create a break before topskip.
+    \ifdim\wd\tw@=\z@ \setbox\tw@=\vsplit\z@ to\z@ \fi
+    \edef\stierfirst{\splitfirstmarks\stiersection}%
+    \ifx\stierfirst\@empty\else
+      \ifdim\stierfirst>\textfloatsep\textfloatsep=\stierfirst\relax\fi
+    \fi
+    \vskip\textfloatsep
+  \endgroup}
+\newskip\stierafter
+\newdimen\stierpitch
+% A keep penalty or a deferred float can leave a penalty after the skip.
+% Re-expose the same glue without changing either the penalty or the total.
+\newskip\stierprior
+\newcommand{\stiersave}{\stierprior=\z@skip\ifvmode\stierprior=\lastskip\fi}
+\newcommand{\stierrestore}{%
+  \ifdim\stierprior>\z@\vskip-\stierprior\vskip\stierprior\fi}
+\newcommand{\stierpatcherror}{%
+  \PackageError{stier}{Incompatible spacing commands}{Check LaTeX and titlesec versions}}
+% Keep the natural width of structural skips even on pages with tight displays.
+\newcommand{\stiergap}[1]{\addvspace{\dimexpr#1\relax}}
+% A label's write can hide the preceding skip in titlesec's no-break path.
+\newcommand{\stierheadspace}[1]{%
+  \ifdim\lastskip=\z@
+    \nobreak\vskip-\stierafter\vskip\stierafter
+  \fi
+  \stiergap{#1}}
+% Use the statement edge for a display ending a block. Leave displays
+% within running text alone. Compare the full glue including its elasticity.
+\newcommand{\stierdisplayedge}{%
+  \ifvmode
+    \begingroup
+    \edef\stierlast{\the\lastskip}\edef\stierbelow{\the\belowdisplayskip}%
+    \ifx\stierlast\stierbelow
+      \vskip-\lastskip\vskip0.45\baselineskip
+    \fi
+    \endgroup
+  \fi}
+\newcommand{\stiercollapse}{%
+  % Use the body pitch even when the bibliography starts with small type.
+  \stierpitch=\baselineskip
+  \textfloatsep=\dimexpr\textfloatsep\relax
+  \floatsep=\dimexpr\floatsep\relax
+  \patchcmd{\ttls@section}{1.35\baselineskip}{1.35\stierpitch}{}{\stierpatcherror}%
+  \let\ttl@titlespace\stierheadspace
+  \pretocmd{\ttl@straight@ii}{\stierdisplayedge}{}{\stierpatcherror}%
+  \patchcmd{\ttl@straight@ii}{\addvspace}{\stiergap}{}{\stierpatcherror}%
+  \patchcmd{\@cflt}{\vskip\textfloatsep}{\stiertopsep}{}{\stierpatcherror}%
+  \patchcmd{\ttl@straight@ii}{\vspace}
+    {\stiermark\global\stierafter\@tempskipb\addvspace}{}{\stierpatcherror}%
+  % Only a successful in-text placement has two local edges. For a float
+  % between paragraphs, emit the lower edge after the output routine's
+  % penalty so the next block can see it. Deferred floats keep the kernel
+  % textfloatsep and floatsep. Mid-paragraph insertions stay in the line list.
+  \patchcmd{\@addtocurcol}{\vskip\intextsep\box}
+    {\stiergap{\intextsep}\box}{}{\stierpatcherror}%
+  \patchcmd{\@addtocurcol}
+    {\vskip\intextsep\ifnum\outputpenalty<-\@Mii\vskip-\parskip\fi}
+    {\ifnum\outputpenalty<-\@Mii\global\stierheretrue\else\vskip\intextsep\fi}
+    {}{\stierpatcherror}%
+  \pretocmd{\@no@pgbk}{\stiersave}{}{\stierpatcherror}%
+  \apptocmd{\@no@pgbk}{\stierrestore}{}{\stierpatcherror}%
+  \patchcmd{\end@float}{\@endfloatbox}{\@endfloatbox\stiersave}{}{\stierpatcherror}%
+  \apptocmd{\end@float}
+    {\ifstierhere\global\stierherefalse\stiergap{\intextsep}\else\stierrestore\fi}{}{\stierpatcherror}%
+  \@ifpackageloaded{longtable}{%
+    \LTpre=\intextsep \LTpost=\intextsep
+    \patchcmd{\LT@start}{\penalty\z@\vskip\LTpre}
+      {\addpenalty\z@\stiergap{\LTpre}}{}{\stierpatcherror}}{}%
+  % amsthm already uses addvspace at both ends of its lists.
+  \pretocmd{\@trivlist}{\stierdisplayedge}{}{\stierpatcherror}%
+  \pretocmd{\@endparenv}{\stierdisplayedge}{}{\stierpatcherror}%
+  \def\adjust@parskip@nobreak{\stierheadspace{\@topsep}}%
+  \patchcmd{\endabstract}{\vspace{0.6em}}{\addvspace{0.6em}}{}{\stierpatcherror}}
+\AtBeginDocument{\stiercollapse}
+% Keep the proof label and QED machinery. A leading claim shares the label.
+% Keep short in-proof tables with their introduction and conclusion.
+\newcommand{\stierproofhead}{%
+  \stierdisplayedge
+  \begingroup
+    \belowdisplayskip=\belowdisplayshortskip
+    \stierdisplayedge
+  \endgroup
+  \stiergap{0.45\stierpitch}}
+\newcommand{\stiertablepenalty}{}
+\let\stiersmallskip\smallskip
+\AtBeginEnvironment{proof}{%
+  \def\@nbitem{\stierheadspace{\@topsep}}%
+  \def\stiertablepenalty{\addpenalty\@M}%
+  \partopsep\z@skip
+  \let\stierlist\trivlist
+  \def\trivlist{\topsep=0.45\baselineskip\let\trivlist\stierlist\trivlist}%
+  % A bold label opening a proof paragraph is a run-in head.
+  \let\stierenddisplay\]%
+  \protected\def\]{\stierenddisplay\@ifnextchar\textbf{\par\stierproofhead\noindent}{}}%
+  \let\stierbold\textbf
+  \protected\def\textbf{%
+    \ifvmode\if@inlabel\else
+      \stierproofhead%
+    \fi\fi\stierbold}%
+  \def\smallskip{\if@inlabel\else
+    \ifvmode\stierproofhead\else\stiersmallskip\fi
+  \fi}}
+% Body center blocks use float spacing without a list or a trailing lineskip.
+\AfterEndEnvironment{abstract}{%
+  \renewenvironment{center}{\par\stiertablepenalty\if@nobreak\stierheadspace{\intextsep}\else\stiergap{\intextsep}\fi
+    \centering\ignorespaces}
+    {\par\nointerlineskip\stiertablepenalty\stiergap{\intextsep}}}
+\makeatother
+
+\newcommand{\Title}{A $(\log k)^{4/3+o(1)}$-competitive algorithm\\for online metric matching}
+\newcommand{\ShortTitle}{Online metric matching}
+\author{Adam Benenson\thanks{\raggedright\urlstyle{tt}\href{mailto:adam@adambenenson.com}{adam@adambenenson.com} \textperiodcentered{} Lean~4: \url{https://github.com/abenenson/online-metric-matching}, v1.0.0}}
+\date{December 2026}
+\hypersetup{pdftitle={A (log k)\string^\string{4/3+o(1)\string}-competitive algorithm for online metric matching},
+  pdfauthor={Adam Benenson},pdflang={en-US},bookmarksnumbered}
+\captionsetup{hypcap=false}
+\newcommand{\OPT}{\mathrm{OPT}}
+\newcommand{\ALG}{\mathrm{ALG}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\capc}{\operatorname{cap}}
+\newcommand{\dem}{\operatorname{dem}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\Lam}{\Lambda}
+\newcommand{\euler}{\mathrm e}
+\newcommand{\head}[1]{\paragraph{#1.}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+
+\newcommand{\LogLogPower}{11}
+\newcommand{\RuntimeDeclaration}{OnlineMetricMatching.PaperResults.polynomialMatchingBound}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\face}{\mathcal L}
+\newcommand{\cut}{\operatorname{cut}}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\begin{document}
+\renewcommand{\arraystretch}{1.12}
+\maketitle
+\begin{abstract}
+Requests arrive one at a time in a metric space. Each must be matched
+at once and for good to one of $k$ servers, each usable once.
+How much more does this cost than if we knew the requests in advance? The 2007
+randomized bound of $O(\log^2 k)$ for general metrics pays one logarithm
+to embed the metric in a random tree and one to match online on the tree. Each
+loss is unavoidable in its own comparison. They need not multiply
+in full. In a December 2026 preprint Harada saves a factor of
+$(\log\log k)^2$, leaving the exponent of $\log k$ at two.
+We lower it to $4/3$.
+In every metric space our randomized polynomial-time algorithm,
+counting operations on exact reals rather than bit operations, achieves
+a competitive ratio of $O(\log^{4/3} k)$ up to powers of $\log\log k$
+against an oblivious adversary. Auxiliary matchings on the server
+sites, using modified distances, redirect requests before the tree serves them. Their prices
+reuse the draws that split the tree, so a short move in the original
+metric can save a long trip on the tree. Lean~4 verifies both the expected
+cost bound and the polynomial running time in this model. The best known
+lower bound is $\Omega(\log k)$.
+\end{abstract}
+
+\section{Introduction}\label{introduction}
+Put a server at each end of the interval $[0,2]$. For a request at
+$1$ the two servers look equally good. If we use the one at $0$ and
+the next request arrives there, we must send it all the way to $2$.
+By swapping the assignments we could cut the total distance from
+three to one, but the first server is already gone.
+
+We know the metric and the sites of the $k$ labeled servers, or
+copies. Several copies may share a site. A request anywhere in the
+metric must take a free copy irrevocably on arrival. We compare
+expected total distance $\E\,\ALG$ with the minimum total distance $\OPT$
+in hindsight. An oblivious adversary fixes the requests before we
+draw our random variables, or coins.
+
+Meyerson, Nanavati and Poplawski~\cite{mnp} obtained a randomized
+$O(\log^3 k)$ ratio. In 2007 Bansal, Buchbinder, Gupta and
+Naor~\cite{bbgn} reduced it to $O(\log^2 k)$. Both send requests to
+their nearest server sites at cost at most $\OPT$. The random tree of
+Fakcharoenphol, Rao and Talwar~\cite{frt} never shortens distances
+and stretches each fixed matching of sites by $O(\log k)$ in
+expectation. Bansal et al.\ match online for $O(\log k)$ times the
+tree optimum.
+
+As Bansal et al.\ observe~\cite[Section 5]{bbgn}, each comparison
+is tight on its own. Some metrics force logarithmic
+distortion~\cite{bartal}, and the $\Omega(\log k)$ lower bound of
+Meyerson et al.\ holds even on a star. But must the two losses multiply?
+
+In a December 2026 preprint Harada~\cite{harada} shows that
+they need not multiply in full. For $k$ requests in any metric space the bound is
+$O((\log k/\log\log k)^2)$, even with $k$ replaced by the number
+of distinct server sites. In terms of copies we lower the exponent
+of $\log k$ to $4/3$, though Harada's bound can be smaller when
+many copies share a few sites.
+
+\subsection{The result and the idea}
+\begin{theorem}\label{main}
+There is a randomized polynomial-time algorithm in the exact real
+arithmetic model of Section~\ref{runtime} for integral online matching
+in every metric space. For every placement of $k\ge1$ labeled
+copies and every obliviously fixed sequence of at most $k$ requests,
+\[
+ \E\,\ALG \ \le\ C K^{4/3}\Lambda^{\LogLogPower}\,\OPT,
+ \qquad K=10+\ln k,\qquad \Lambda=1+\ln K ,
+\]
+where $C>0$ is absolute. On every random tape the program takes at
+most $A(k+1)^d$ steps in total, including setup, for absolute constants $A,d$.
+\end{theorem}
+
+Polynomial time here means polynomially many operations on exact reals, not polynomially many bit operations.
+We charge unit cost for memory access, natural number increments and
+decrements, conversion to real, real $+,-,\times,/,\ln,\exp$,
+distance queries, independent uniform draws on $[0,1]$, comparisons,
+control flow and input and output. Lean~4 verifies both bounds for
+one program (Section~\ref{methods}).
+
+What if the tree could receive a request somewhere else?
+The earlier algorithms already move each request to a nearest server
+site~\cite{mnp,bbgn}, and Bansal et al.\ reassign copies in a virtual
+matching on the tree~\cite[Sections 4.2--4.3]{bbgn}. We let a separate
+online matching, called a \emph{guide}, move the request again.
+It works on the original sites, where a short move can cross
+an expensive tree split. Since the guide reports a distinct copy for
+each request, a child has room for every request whose report lies
+there. Figure~\ref{fig:turns} shows how one move removes an excess of
+demand over capacity.
+
+Each guide chooses its copies by random prices. On the line, two
+recent preprints use prices to attain the optimal order
+$\Theta(\sqrt{\log k})$, matching the lower bound of Peserico
+and Scquizzato~\cite{ps}. Gor and Roy~\cite{gr} draw one random
+linear price, while Peng and Wu~\cite{pwr} analyze a stochastic
+process of Lipschitz prices and use a random shift to make the
+assignments. In every metric space we run several guides and build
+their prices from the coins that split the tree.
+
+A single guide would have to pay for possible moves at every level,
+and our bound would again be quadratic in $\log k$. We give each
+guide a \emph{turn}, a run of consecutive levels on a path. Short
+turns make moves cheaper to cover, but each change of guide risks
+losing the evidence that a child has room. Balancing the costs of
+moves and changes will give the exponent $4/3$.
+
+To choose where to change guides we count the gaps between levels
+from the root down, skipping those near rapid growth. We change every
+$m$ counts, starting at one random offset shared by all paths.
+Every guide reports on every request. At each split on the request's
+path we ask whether its guide's report first parts from the request
+there. If so, the split is eligible. We move to the site reported at
+the highest eligible split, staying put if there is none. Only the
+tree commits a real copy.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,>=Stealth]
+\fill[accent!5,rounded corners=3pt] (0,0) rectangle (15.5,3.48);
+\draw[rulegray] (5.15,.16)--(5.15,3.32) (10.3,.16)--(10.3,3.32);
+\foreach \offset/\titletext/\leftcount/\rightcount in
+ {0/{Before the move}/2/0,5.15/{After the move}/1/1}{
+ \begin{scope}[shift={(\offset,0)}]
+ \node[font=\small\bfseries,text=ink] at (2.575,3.1) {\titletext};
+ \draw[accent,thick] (2.575,2.79)--(2.575,2.44)--(1.1,1.83)--(1.1,1.46)
+ (2.575,2.44)--(4.05,1.83)--(4.05,1.46);
+ \fill[accent] (2.575,2.44) circle (2.2pt);
+ \node[anchor=west,text=slate,font=\footnotesize] at (2.68,2.53) {scale $1024$};
+ \foreach \x/\site/\countx in {1.1/a/\leftcount,4.05/b/\rightcount}{
+ \fill[accent] (\x,1.46) circle (2.3pt);
+ \node[below,font=\footnotesize] at (\x,1.42) {server $\site$};
+ \node[font=\footnotesize] at (\x,.81) {$\countx$ request\ifnum\countx=1\relax\else s\fi};
+ }
+ \end{scope}
+}
+\node[warm] at (2.575,.33) {one excess};
+\draw[warm,thick,->] (6.52,1.5)--node[above,font=\footnotesize] {cost $3$} (8.93,1.5);
+\node[accent] at (7.725,.33) {no excess};
+\node[font=\small\bfseries,text=ink] at (12.9,3.1) {One offset, two paths};
+\fill[slate!13] (12.21,.86) rectangle (12.61,2.76);
+\foreach \y/\site in {2.17/x,1.42/y}{
+ \node at (10.63,\y) {$\site$};
+ \draw[accent,thick] (11.01,\y)--(14.93,\y);
+ \foreach \n in {0,...,7} \fill[accent] ({11.01+.56*\n},\y) circle (1.6pt);
+}
+\foreach \n/\lab in {0/1,1/2,2/{--},3/3,4/4,5/5,6/6}{
+ \node[font=\footnotesize] at ({11.29+.56*\n},2.59) {\lab};
+ \node[font=\footnotesize] at ({11.29+.56*\n},1.02) {\lab};
+}
+\foreach \n in {1,6}
+ \draw[warm,very thick] ({11.29+.56*\n},1.22)--({11.29+.56*\n},2.37);
+\node[font=\footnotesize] at (12.9,.51) {Change after counts $2,6,\ldots$};
+\end{tikzpicture}
+\captionof{figure}{In this tree fragment $a$ and $b$ separate at scale $1024$
+although $d(a,b)=3$. If the guide reports $a$ then $b$ and no higher
+move intervenes, moving the second request removes the excess.
+At right, dots mark splits from the root down. The shaded strip
+compresses a run of protected gaps, omitting intermediate splits.
+Both paths skip this run and cut at counts $2,6,\ldots$ for offset $2$ modulo $4$.}
+\label{fig:turns}
+\end{center}
+
+\subsection{Related work}
+Harada~\cite[Sections 3--6]{harada} uses local ball growth to
+choose the levels at which to partition and shared randomness so
+that nearby sites agree with high probability. Once the tree is fixed,
+a virtual matching of excess requests uses random prices to choose
+a child~\cite[Sections 8--9]{harada}. We keep every scale and change
+guides instead, letting matchings on the original sites redirect
+requests before the tree serves them.
+
+For deterministic algorithms the optimal general ratio is
+$2k-1$~\cite{kp,kmv}. In a recent preprint Das and
+Raghvendra~\cite{dr} show that for fixed integer doubling dimension
+$d>1$ the optimal deterministic ratio is $\Theta(s^{1-1/d})$, where
+$s$ counts distinct server sites.
+
+Gupta and
+Lewi~\cite{gl} obtained a randomized $O(\log k)$ ratio in metrics
+of constant doubling dimension. In a recent preprint Gor, Roy and Varadarajan~\cite{grv}
+recover that bound via a guarantee on $2$-hierarchically separated
+trees that depends only on the maximum degree. On the line, Nayyar
+and Raghvendra~\cite{nr} proved a deterministic $O(\log^2 k)$ bound
+for Robust Matching~\cite{rag16}, which Raghvendra~\cite{rag18}
+sharpened to $O(\log k)$. A recent preprint of Peng and Wu~\cite{pwd} gives a deterministic
+$(\log k)^{1/2+o(1)}$ bound on the line.
+A later preprint of theirs~\cite{pwsqrt} states a deterministic
+polynomial-time algorithm with ratio $O(\sqrt{\log k})$ on the line.
+
+Peng and Wu's randomized algorithm on the line runs in polynomial
+time~\cite{pwr}. Our implementation for general metrics uses exact
+real arithmetic (Section~\ref{runtime}).
+
+Random arrivals change the problem. See Raghvendra~\cite{rag16}
+for random order and Gupta, Guruganesh, Peng and Wajc~\cite{ggpw}
+for independent requests from a common distribution. Three recent
+preprints treat the latter model. Harada~\cite{harada-iid} shows
+that without knowing the distribution or seeing any advance samples,
+one can match the guarantee of Fair-Bias for known distributions up
+to a constant factor. Fakcharoenphol, Manurangsi and
+Vajanopath~\cite{fmv} obtain a constant ratio of expected costs in
+every finite metric, even for unknown distributions. Bansal,
+Gollapudi, Jabbarzade, Panigrahi, Purohit and Roghani~\cite{bgjppr}
+give an $11$-competitive algorithm for stochastic online metric matching.
+
+In the $k$-server problem servers can move again, and the square
+can be necessary. Bubeck, Coester and Rabani~\cite{bcr} prove randomized
+lower bounds of $\Omega(\log^2 k)$ for that problem on some
+$(k+1)$-point metrics and $\Omega(\log^2 n)$ for metrical task
+systems on some $n$-point metrics.
+
+\paragraph{Guide to the paper.}
+Section~\ref{overview} traces one request through the argument,
+starting with just one guide. Section~\ref{rule} gives the online
+rule and a roadmap of the proof. We return to the open questions
+in Section~\ref{gap}. Section~\ref{methods} matches the results to
+their formal statements.
+
+\section{Technical overview}\label{overview}
+How can a short move save part of a logarithm? Start with one guide
+for the whole tree. This warm-up illustrates the accounting used
+below. The algorithm of Theorem~\ref{main} uses several guides.
+
+With one guide, whenever the request and the guide's report
+differ, move the request to the report. Since the reports use
+distinct copies, every subtree now has room for all the requests
+sent there. The tree can serve them at their destinations for free.
+The whole question is how far the guide moves them.
+
+Section~\ref{reduction} reduces the problem to requests at server
+sites with positive distances in $[1,2^L]$, where $L=\lceil2\log_2 k\rceil$. Here $\lesssim$ suppresses
+absolute constants and powers of $\Lambda=1+\ln K$. Split the sites into
+successively smaller cells at scales $R_j=2^j$, from $j=L$ down to zero. Just before split $j$ a cell has
+diameter $O(R_j)$. Thus if the request $x$ and the report $y$ first
+separate at $j$, we can pay for the move with $O(R_j)$. We want to
+bound $R_j$ times the probability of that event.
+
+\head{The competition}
+At scale $R_j$, measure local growth by the increase in log ball
+size between radii $R_j/64$ and $64R_j$, plus a constant. As $j$
+varies, each doubling of the radius contributes to only a bounded
+number of these increases. The increases therefore sum to $O(K)$.
+We round growth to powers of two and extend regions of high growth
+by a small random fraction of the scale. The resulting classes
+$a_j(x)$ still sum to $O(K)$.
+
+Within each class choose well-spaced centers that cover its sites
+at that scale. Each center competes for a site $v$ with score
+\[
+             d(v,\text{center})/R_j-z ,
+\]
+where $z$ is a random shift in $[0,1]$. The least score $F_j(v)$
+wins, so the winner is nearby. Split each cell by class and winning
+center. Nearby centers use different coins, but distant centers
+can share one. In fact $N$ coins suffice in a class $a_j$ with
+$\ln N=O(a_j)$, because disjoint small balls about nearby centers
+fit in one larger ball and growth bounds the ratio of their sizes.
+Thus when two sites first separate at $j$, their winning coins
+differ. Indeed their centers are nearby if they belong to the same
+class, and different classes use disjoint coins.
+
+\head{A price that detects separation}
+Let $z$ now be the coin that wins at $x$. Away from ties,
+increasing it a little lowers $F_j(x)$ at unit rate. If a fixed
+site $y$ first separates from $x$ here, $F_j(y)$ stays put.
+The danger is that the guide chooses $y$ using $z$. Conditioning on
+the report could destroy the distribution of the winning coin.
+
+As on the line~\cite{gr,pwr}, we use random prices.
+Harada~\cite[Sections 8.3--8.4]{harada} differentiates the increase
+in a priced optimum to detect a distant assignment. Here the winning
+score also determines the partition, so the derivative detects a
+tree separation.
+Give the guide a metric $d_r$ and a price $\theta_r(v)$ at each
+site, writing $r$ for the guide number. It maintains a cheapest
+matching of the prefix with edge costs $d_r(x,v)+\theta_r(v)$.
+By the alternating-path rule of Khuller, Mitchell and
+Vazirani~\cite{kmv}, we can keep all occupied copies, rearranging
+their assignments, and add just one copy. This new copy is the
+report $y$, even if an earlier request gets it in the optimum.
+
+Write $\mathcal C_t$ for the minimum cost after arrival $x=x_t$.
+With the metric fixed, this cost is Lipschitz as $z$ varies.
+Almost everywhere we can differentiate the attaining matchings. All previously occupied copies cancel, so
+\[
+ J_t=\mathcal C_t-\mathcal C_{t-1}-\theta_r(x),\qquad
+ \partial_z J_t=\partial_z\theta_r(y)-\partial_z\theta_r(x).
+\]
+To see why we subtract the price at $x$, choose the metric
+\[
+ d_r(x,y)=d(x,y)+\sup_\omega
+                 |\theta_{r,\omega}(x)-\theta_{r,\omega}(y)|.
+\]
+Take the supremum over all price coins, including those that decide
+the competitions, after fixing the classes. This fixes $d_r$ before
+those coins are drawn and makes the price $1$-Lipschitz for every
+draw. Thus deleting the new request's edge saves at least $\theta_r(x)$,
+so $J_t\ge0$. Conversely, on each edge of an unpriced optimum in
+$d_r$ the price difference costs at most the edge length. Summing
+gives $\sum_t J_t\le2\OPT_r$, where $\OPT_r$ is that optimum's cost.
+
+\head{What a weight buys}
+Fix the growth classes. The cost of crossing split $j$ can be
+as large as a constant times $R_j$. We scale the price by $w$ to divide the
+bound on the expected cost by $w$. Our target is
+\[
+ R_j\Prob(\text{first separation at }j)\ \lesssim\ \mu_t/w,
+ \qquad \sum_t\mu_t\le4\OPT_r ,
+\]
+where $\mu_t$ is the expectation of $J_t$ with small boundary terms.
+For one guide take the price $\theta_1=\sum_j R_j a_j w F_j$
+with the same $w$ everywhere. A common winning coin means a common
+class, so the two slopes cancel. When the winning coins differ,
+the slope at the report in the coin winning at $x$ is zero. Thus
+almost everywhere
+\[
+ \partial_z J_t
+ = R_j a_j(x)w\,\ind\{\text{different winning coins at }j\}
+ \ \ge\ R_j a_j(x)w\,\ind\{\text{first separation at }j\}.
+\]
+
+How large can its expectation be? Each competition coin has a decreasing
+exponential density $f$ on $[0,1]$ with $|f'|=\beta f$ and
+$\beta=O(\ln K+\ln N)\lesssim a_j(x)$. The density at $1$ is tiny
+even summed over the $N$ coins. With the other coins fixed, each
+coin wins at $x$ on an upper interval of its own values. Integrating
+by parts there costs at most $\beta$ times the integral of $J_t$,
+plus the term at $1$, since $J_t\ge0$ lets us discard the lower
+endpoint. The winning events partition the outcomes, so we
+pay the rate just once. The bound on $\sum_t J_t$ holds even at
+the upper endpoints. This gives $\E\,\partial_z J_t\lesssim a_j(x)\mu_t$,
+which cancels the growth factor and gives the desired saving of $w$.
+
+\head{Why one guide still costs two logarithms}
+To cover $m$ possible splits with one increment $\mu_t$, take
+$w=m$ at each. With one guide $m$ is the entire depth, of order $K$.
+Summing first over splits bounds the expected move at arrival $t$
+by a constant times $\mu_t$, up to powers of $\Lambda$. Summing over
+arrivals then gives $\E\,\ALG\lesssim\OPT_1$ for these classes. But how much larger is this than $\OPT$?
+
+Now compare two \emph{fixed} sites $x,y$ of an offline edge.
+Within a class, $F_j$ changes by at most $d(x,y)/R_j$, so the price
+adds at most $m a_j(x)d(x,y)$ to its length at this scale. Across
+classes we pay for both scores in full. Since the classes are dyadic
+and the scores bounded, this costs $O(mR_j|a_j(x)-a_j(y)|)$.
+The random enlargement is there precisely for this case. A growth
+threshold can distinguish the two sites with probability at most
+$O(d(x,y)/R_j)$, and the thresholds that could matter sum to $O(K)$
+over all scales (Lemma~\ref{totalgrowth}). Thus the expected length
+in the guide metric is $\lesssim mK d(x,y)$.
+
+Use the same offline optimum $\pi$ in every guide metric, fixing it
+before all draws. This gives the middle inequality in the comparison
+below. We have just seen the two outer bounds for one guide. For
+shorter turns the proof will also pay the term $K^2/m^2$ for changes.
+\[
+ \E\,\ALG
+ \ \lesssim\ \sum_r\E\,\OPT_r
+ \ \le\ \sum_r\sum_{(x,y)\in\pi}\E\,d_r(x,y)
+ \ \lesssim\ \left(Km+\frac{K^2}{m^2}\right)\OPT .
+\]
+With one guide the first term alone gives $K^2\OPT$. One factor
+of $K$ counts growth, and the other is the weight needed to cover
+every split with one increment. We can reduce the second factor
+by letting the guides take turns.
+
+\head{Taking turns}
+Give each guide about $m$ consecutive splits on each path, numbering
+turns from the root. A \emph{cut} at gap $c$ changes guides between
+splits $c$ and $c-1$. At split $j$ group sites by their growth class
+and by whether there is a cut at $j$, then run a separate competition
+in each group. The tree records the group as well as the winning
+center. Since a node records all earlier cuts, its sites agree on
+which guide to consult.
+
+At a node we can still use its guide's reports to count how many requests
+fit in each child, because every guide reports on \emph{all} requests.
+Only a request sent to a child while this guide reports outside it
+can contribute to excess. Figure~\ref{pathfig} shows where that can
+happen. Above the move, a guide's report can be outside only if it
+parted from the request before the turn began. Otherwise its first
+separation would already have triggered a move. At the move itself
+we send the request to the report, so we have a distinct copy for
+it all the way through the moving guide's last split, its \emph{stop},
+on the destination path. Below that stop we allow for the entire
+remaining tree charge.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,font=\small]
+\fill[accent!4,rounded corners=3pt] (0,0) rectangle (15.45,3.24);
+\node[anchor=west,text=slate] at (.24,2.85) {Root};
+\draw[slate,thick] (1.52,2.84)--(3.17,2.84);
+\draw[warm,very thick] (3.17,2.84)--(5.26,2.84);
+\draw[accent,very thick] (5.26,2.84)--(7,2.84)--(8.8,1.08)--(11.44,1.08);
+\draw[slate,densely dashed,thick] (7,2.84)--(13.43,2.84);
+\draw[warm,very thick] (11.44,1.08)--(13.43,1.08);
+\foreach \x in {3.17,5.26} \draw[ink] (\x,2.61)--(\x,3.07);
+\draw[ink] (11.44,.85)--(11.44,1.31);
+\draw[slate] (10.31,2.61)--(10.31,3.07);
+\fill[accent] (7,2.84) circle (2.7pt);
+\fill[slate] (13.43,2.84) circle (2pt);
+\fill[warm] (13.43,1.08) circle (2pt);
+\node[anchor=west] at (13.53,2.84) {source $x$};
+\node[anchor=west] at (13.53,1.08) {report $y$};
+\node[below,warm] at (4.22,2.53) {possible top error};
+\node[below,accent] at (6.96,2.49) {move};
+\node[below,slate] at (10.31,2.55) {stop at $x$};
+\node[below,accent] at (11.44,.84) {stop at $y$};
+\node[warm,above] at (12.63,1.23) {bottom error};
+\node[anchor=west,text=accent] at (.48,.98) {The moving guide certifies the solid teal path};
+\node[anchor=west,text=accent] at (.48,.54) {from the move through its stop at $y$.};
+\end{tikzpicture}
+\caption{Follow the request from left to right. Before the move a
+guide can fail if its report left the path above its turn. After the
+move we follow the report's branch. Cuts on the two branches can end
+the moving guide's turn at different splits.}\label{pathfig}
+\end{figure}
+
+\head{Where it is safe to change guides}
+For either end we need the path below a cut at $c$ to cost at most
+about $P R_c$ per request, with $P$ much smaller than $K$. The tree
+charges for excess at a rate set by scale and the logarithm of the
+number of descendants, discounting deeper levels. The same packing
+that bounds the number of coins bounds the log degree by local
+growth, up to logarithmic factors in $K$.
+
+If $a_i=P2^b$ with $b\ge0$, we therefore \emph{protect} the gaps
+from $i$ up through $i+b$, forbidding a cut there. We also protect
+$q$ gaps below $i$ to keep growth small where we raise the prices
+near a cut. Here $q$ is of order $\ln K$ (Figure~\ref{fig:protection}).
+\begin{center}
+\begin{tikzpicture}[x=.96cm,y=1cm,font=\small,>=Stealth]
+\draw[slate,->] (0,0)--(13,0) node[right] {finer};
+\draw[warm,ultra thick] (2,0)--(11,0);
+\foreach \x in {1,...,12} \draw[ink] (\x,-.08)--(\x,.08);
+\foreach \x/\lab in {2/i+b,5/i,11/i-q}
+  \node[below] at (\x,-.1) {$\lab$};
+\node[above,warm] at (3.5,.09) {protect above};
+\node[above,warm] at (8,.09) {protect below};
+\fill[accent] (5,0) circle (2.5pt);
+\end{tikzpicture}
+\captionof{figure}{Growth $a_i=P2^b$ at split $i$ forbids changes
+of guide in the marked interval. To the left we need a larger scale
+to pay for branching at $i$. To the right we need room to raise the
+price at a turn's end.}\label{fig:protection}
+\end{center}
+Since a cut at $c$ is recorded for every site in its child, growth
+at every lower split $i$ in that subtree is at most $P2^{c-i}$.
+The scale $R_i$ absorbs $2^{c-i}$. Farther down we can use the
+trivial bound of $k$ sites because scales decay geometrically.
+This gives the allowance $P R_c$ (Lemma~\ref{below}).
+
+\head{Paying for a change}
+At an endpoint $c$ we may thus need to pay $P R_c$ when a report
+first separates at some $j\ge c$. To cover this with the same
+increment, add weight $P2^{c-j}$ at $j$ for the first $q+1$ such
+splits. Farther up, the ratio of scales makes a baseline $1/m$
+enough. One difficulty is that the guide can stop earlier at the
+destination than at the source. We will use prices to pay for
+the difference in their allowances. Section~\ref{prices} also
+explains how to preserve the derivative estimate when the weights
+at the two sites differ.
+
+The danger for a fixed offline edge is that if nearby sites change
+guides at different gaps, all later prices can differ. We therefore
+count only unprotected gaps and cut every $m$ counts with one
+random offset for the whole space. Each gap has chance at most $1/m$
+of a cut, yet sites with the same protection change together. A
+discrepancy requires different growth classes somewhere. The shared
+random enlargement makes this unlikely on short edges, and
+Lemma~\ref{disagree} bounds how much it can cost farther down.
+
+\head{Where the exponent comes from}
+Only $O(K/P)$ splits can protect gaps, each protecting $O(\ln K)$.
+To keep turns of order $m$ up to these factors, take $P$ of order
+$K/m$. At a split one guide pays $m$. Since a cut has probability
+at most $1/m$, the two turns meeting there add $O(P/m)$ in
+expectation after summing the geometric weights. Finally each
+of the $O(K/m)$ guides pays $1/m$. Multiplying by total
+growth gives the two parts of the bound on the sum of guide optima,
+\[
+ K\left(m+\frac{P}{m}+\frac{K}{m^2}\right)
+ \asymp\underbrace{Km}_{\text{moves within turns}}
+       +\underbrace{K^2/m^2}_{\text{ends and baselines}} .
+\]
+These balance at $m\asymp K^{1/3}$, where we take $P=m^2$.
+Varying the turn length alone takes this count no further than
+exponent $4/3$. Nothing known rules out a single logarithm.
+
+\section{The online rule}\label{rule}
+Section~\ref{reduction} will run the following rule on groups of
+server sites, sometimes starting over and feeding it the prefix
+again. We call each such run a \emph{simulation}. Order copies by
+label and sites by the least label there. Break ties in this order,
+preferring a nearer center when scores tie.
+
+\begin{center}
+\setlength{\fboxsep}{.85em}
+\fcolorbox{rulegray}{accent!3}{%
+\begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
+\small
+\textbf{Input.} Server sites, distances in $[1,2^L]$ off the diagonal,
+labeled copies and a stream of requests at these sites. There are
+at most as many requests as copies.
+
+\smallskip
+\textbf{State.} Each guide keeps a matching of the original prefix.
+Each tree node keeps a set of copies for the requests sent into it.
+All matchings and sets start empty.
+
+\smallskip
+\textbf{Before the first request}
+\begin{enumerate}[leftmargin=1.65em,label=\arabic*.]
+\item Draw the common radius fraction $\xi$ and the independent
+common offset $\sigma$. Use them to fix the growth classes, cuts
+and turns at every site, then the groups, centers and colors at
+every split (Sections~\ref{growth}--\ref{competition}).
+\item For each guide fix $d_r$ by maximizing over all possible price
+coins (Section~\ref{prices}). Draw the competition coins once for
+all guides and draw the remaining price coins. Build the tree from
+the groups and winners and the prices from the same competitions.
+\item With independent private coins order the copies within each
+node by the tree prices of Section~\ref{tree}.
+\end{enumerate}
+\textbf{On each arrival at $x_t$}
+\begin{enumerate}[leftmargin=1.65em,label=\arabic*.]
+\item \textbf{Update every guide.} Augment its cheapest matching of
+the original prefix along one alternating path, using distance $d_r$
+plus the price of the copy. Report the single newly occupied copy.
+\item \textbf{Move at the highest eligible split.} Scan the path of
+$x_t$ downwards. At each split consult its guide. As soon as that
+guide's report is in the same node but a different child, send the
+request to the report's site. If this never happens, send it to $x_t$.
+\item \textbf{Let the tree commit.} Update the sets from the receiving
+leaf to the root. Each node keeps the copies chosen by its children
+and fills the shortfall in demand up to capacity in its private order.
+Assign the one copy added at the root.
+\end{enumerate}
+\end{minipage}}
+\end{center}
+
+There is one algorithm for all feasible sequences. For the analysis
+we may draw the coins in advance and fix all remaining choices by
+orders independent of the requests. Within a simulation the draws
+specified as independent use distinct positions. Different simulations
+can reuse the same tape, as we will see in Lemma~\ref{aspect}. For cost
+alone a finite lottery suffices. After projection requests lie at
+server sites, so only finitely many histories and decision tables
+are possible. Each such table defines a deterministic online rule.
+Events specifying the table are measurable, since the threshold
+tests give finitely many geometries and, for each, the comparisons
+involve measurable prices and finite sums. This observation also
+lets us retain just the table of growth tests or the joint table of
+winners and guide reports when averaging a cost determined by them.
+We integrate price derivatives before making this replacement.
+
+The proof starts with the reduction and an integration estimate.
+Sections~\ref{growth}--\ref{tree} build the hierarchy and bound its
+cost below a cut. Section~\ref{prices} compares guide distances on a
+fixed pair, whereas Section~\ref{derivative} treats the pair chosen
+using the coins. Section~\ref{redirect} brings the two estimates
+together at the ends of a turn.
+
+\section{Reducing the range and integrating a price}\label{reduction}
+We first remove any dependence on the range of distances, then give
+the estimate used to analyze both the tree and its guides. We use the
+same symbol for a copy and its site.
+
+\head{Projection and replay}
+Project each request to the site of the first nearest copy in label
+order, even if all copies there are taken. Each projection costs at most the corresponding offline
+edge. By the triangle inequality the projected optimum is at most
+twice the original, and the cost on the original input is at most
+the projected cost plus the sum of the projections.
+
+On the line see Gupta and Lewi~\cite{gl} and Peng and Wu~\cite{pwr}
+for control of the distance range. In their deterministic algorithm
+Peng and Wu~\cite{pwd} replay prefixes and pair free copies in sorted
+order. We build the pairing one request at a time.
+
+\begin{lemma}[Replay at bounded aspect]\label{aspect}
+Fix $k\ge1$ and $L=\lceil2\log_2 k\rceil$. Suppose we have ratio
+$C_k\ge1$ on spaces consisting of the sites of at most $k$ copies,
+with at most as many requests as copies and all positive distances in
+$[1,2^L]$. Then on the sites of $k$ copies with arbitrary distances
+we have ratio $12C_k$. Allowing requests anywhere in the original
+space gives ratio $1+24C_k$.
+\end{lemma}
+\begin{proof}
+Let $Q_t$ be the optimum for the projected prefix through request $t$.
+Deleting the last edge shows that $Q_t$ never decreases. While it is
+zero use the first free copy at the request. At the first positive $Q_t$ and
+whenever $Q_t$ exceeds the current budget, start a phase with budget
+$H=2Q_t$. The request that triggers the change belongs only to
+the new phase. Thus the input alone fixes the phases.
+
+Join sites at distance at most $H$. In each connected component
+replay the requests in arrival order from time zero through the
+triggering request. Keep the original order of the copies. Raise every positive distance to at least
+$H/k$. This preserves the triangle inequality since for three
+distinct sites the sum of two raised distances dominates both the old
+third distance and $H/k$. A simple path bounds the old diameter by
+$(k-1)H$, so multiplying the raised distances by $k/H$ puts them
+in $[1,k^2]$. A singleton is served locally.
+
+At every prefix in the phase an optimum has cost at most $H$ and
+so stays within components. This proves feasibility even with replay,
+since restricting the optimum covers every earlier prefix. Raising
+distances adds at most $H/k$ per edge. Hence in the original units
+the expected cost of the simulations together, replay included, is
+at most $2HC_k$. No decision needs the phase end in advance.
+Since the projected input determines the phases, components and
+local sequences, this sum uses only the marginal law of each
+simulation. All can read the same saved draws.
+
+To honor previous assignments keep a bijection $\phi$ from simulated
+free copies to real free copies. Its potential is
+$\sum_i d(i,\phi(i))$ over its domain, measured before raising
+distances. Start with the identity in the zero phase. When the live
+simulation uses $i$ at $x$, take $\phi(i)$ and drop this pair from
+the potential. Real
+cost plus potential change is then
+\[
+                   d(x,\phi(i))-d(i,\phi(i))\le d(x,i).
+\]
+
+At a switch compare the two simulations on the prefix
+\emph{before} the triggering request.
+To translate the new free set to the old one, construct a permutation
+$e$ of the copies that maps each new assignment to the old assignment
+for the same request. Start with the identity and process these pairs
+from oldest to newest. If the next request $x$ got $i$ in the new simulation
+and $j$ in the old, put $l=e^{-1}(j)$ and exchange the images of
+$i$ and $l$. Neither copy is a previously processed new assignment,
+so all earlier pairs remain in place.
+
+Count $\sum_s d(s,e(s))$ only over copies $s$ still unprocessed on
+the new side. We drop $i$ from this sum. If $l\ne i$, the only
+remaining term that changes is at $l$, and
+\[
+ d(l,e(i))\le d(l,j)+d(j,i)+d(i,e(i))
+\]
+with $e$ denoting the permutation before the exchange. Thus the
+increase is at most $d(i,j)\le d(i,x)+d(x,j)$, also when $l=i$.
+At the end $e$ maps free copies bijectively to free copies.
+Replacing $\phi$ by $\phi\circ e$ increases the potential by at most
+the sum of the two prefix costs, by the triangle inequality. Now
+use the updated map on the new simulation's label for the triggering
+request. Between switches the map stays fixed on the remaining copies.
+
+Let $S$ be the current simulation's cumulative cost, including
+replay, in the original metric. Track real cost plus potential
+\emph{minus} $S$. This quantity starts at zero and cannot increase
+at a live assignment. At a switch the increase is at most
+\[
+       S_{\rm old}+S_{\rm new}-(S_{\rm new}-S_{\rm old})
+       =2S_{\rm old}.
+\]
+The budget changes depend only on the input. Each finished simulation
+therefore contributes at most $4C_k H$ in expectation to this balance.
+If the final budget is $H_*$, earlier budgets sum to at most $H_*$
+since successive positive budgets at least double. Adding back the
+last simulation costs at most $2C_k H_*$ in expectation. Drop the
+nonnegative potential and use $H_*\le2Q_t$ at the final prefix to
+get $12C_k Q_t$. When no positive phase occurs all costs vanish.
+Projection gives the stated bound for arbitrary requests.
+\end{proof}
+
+We now work on a rescaled component $X$ with metric $d$, retaining
+the original $k$. Write $\OPT$ for the optimum here. For the dyadic
+construction we use $\widehat K=10+\lceil\log_2 k\rceil$. Since
+$K\le\widehat K\le2K$, its logarithm is $O(\Lambda)$. All implicit
+constants below are absolute.
+
+\head{An integration rule for a chosen coin}
+We differentiate in the coin that wins at the request. Since its
+identity is random, we integrate each derivative only where its coin wins.
+Harada~\cite[Sections 8.3--8.4]{harada} integrates over a winning half-line.
+Our coins have bounded support, so we must also pay at the upper endpoint.
+
+Our coins are independent. A coin of rate $\beta\ge1$ has density
+\[
+ f_\beta(z)=\frac{\beta\euler^{-\beta z}}{1-\euler^{-\beta}},
+ \qquad 0\le z\le1 .
+\]
+Fix all coordinates except $z_i$, of rate $\beta_i$ and density
+$f_i$. For a nonnegative, absolutely continuous function $J$ of
+this coordinate, integration by parts gives
+\[
+ \int_u^1 (\partial_{z_i}J)f_i
+ =\beta_i\int_u^1 J f_i+f_i(1)J(1)-f_i(u)J(u).
+\]
+The lower endpoint helps. The upper one costs the value on the
+face $z_i=1$, multiplied by $f_i(1)$. Write
+\[
+ \face(J)=\E J+\sum_i f_i(1)\E_{z_i=1}J ,
+\]
+where the subscript fixes just that coordinate. This functional
+will be common to all guides. The tree will instead charge one
+family of faces at a time.
+
+\begin{lemma}[Integration over winning intervals]\label{ibp}
+Let $J\ge0$ be measurable on the finite coin cube. For each
+coordinate $i$ suppose that $J$ is $L_i$-Lipschitz on every line
+parallel to that axis, with the same $L_i$ on all these lines.
+Let $I$ be a measurable choice of a coordinate in a family of
+rate $\beta$. For each candidate $i$, with all other coordinates
+fixed, suppose $\{I=i\}$ is an upper interval of $z_i$ up to a
+null set, possibly empty. Then
+\begin{equation}\label{int}
+                   \E\,\partial_{z_I}J\le\beta\,\face(J).
+\end{equation}
+For a fixed coordinate $i$ we have the more precise bound
+\[
+ \E\,\partial_{z_i}J\le\beta_i\E J+f_i(1)\E_{z_i=1}J .
+\]
+\end{lemma}
+\begin{proof}
+Changing coordinates one by one bounds the oscillation of $J$
+by $\sum_i L_i$. On each line $J$ is absolutely continuous.
+Its partial derivative is measurable as a limit of difference
+quotients wherever it exists and we may take it to be zero
+elsewhere. The exceptional sets have measure zero by integration
+along lines. Thus all terms are integrable, including the face
+values, and we may sum and integrate in either order.
+
+For each candidate integrate over its winning interval. Drop the
+nonpositive lower term and average over the other coordinates.
+Summing the interior terms gives $\beta\E J$, since the winning
+events partition the cube. By nonnegativity we may include every
+upper face, even for empty intervals and unused coordinates.
+Now use $\beta\ge1$. For a fixed coin use the whole interval
+and retain just its own face.
+\end{proof}
+
+\head{The rate for a guide}
+For each family of $N$ coins used in the guide prices set
+\[
+ \beta(N)=100\ln\widehat K+2\ln N .
+\]
+The density at the upper endpoint must be small even after we
+sum over all possible winners. With $\beta=\beta(N)$ we have
+\[
+ N f_\beta(1)=\frac{N\beta}{\widehat K^{100} N^2-1}
+ \le \widehat K^{-90}.
+\]
+Indeed the denominator is at least half its leading term,
+$\ln N\le N$ and $\widehat K\ge10$. We count the families when
+all prices are in place in Section~\ref{derivative}.
+
+\section{Growth and changes of guide}\label{growth}
+A change of guide at gap $c$, between splits $c$ and $c-1$,
+exposes us to the cost of the path below it. We therefore forbid
+changes near rapid growth. We must do this consistently across
+nearby sites, since a difference in the timing of one change can
+affect every later guide. Harada~\cite[Sections 4--6]{harada} also
+uses local growth to choose levels and couples the choices at nearby
+sites. There the choices determine when to partition. Here they
+determine when to change guides.
+
+Table~\ref{parameters} gives the parameters.
+We choose $m$ so that $P=m^2$ is of order $K/m$ and $2^q$ is
+large enough to sum the costs that are more than $q$ levels away.
+
+\begin{center}
+\begin{minipage}{\linewidth}
+\centering\small
+\captionof{table}{Scales in a component. Splits run from $L$ down to $0$.}\label{parameters}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+Symbol & Value & Use\\
+\midrule
+$K,\widehat K$ & $10+\ln k,\ 10+\lceil\log_2 k\rceil$ & size and dyadic parameter\\
+$L,\ R_j$ & $\lceil 2\log_2 k\rceil,\ 2^j$ & root index and split scale\\
+$m$ & $2^{\lceil(\log_2\widehat K)/3\rceil}$ & period of guide changes\\
+$P$ & $m^2$ & growth cutoff\\
+$q$ & $3\log_2 m$ & reach below a protecting split\\
+$\nu$ & $1+\lceil L/m\rceil$ & number of guides\\
+\bottomrule
+\end{tabular*}
+\end{minipage}
+\end{center}
+\noindent
+Thus $K\le\widehat K\le2^q=m^3<8\widehat K\le16K$, $q=O(\Lambda)$ and $\nu=O(m^2)$.
+All index intervals are integral. For every integer $i$ let
+\[
+ M_i(x)=i+\lceil\log_2|B(x,2^i)|\rceil,\qquad
+ G_j^\rho(x)=M_{j+\rho}(x)-M_{j-\rho}(x),
+\]
+using closed balls of distinct sites. The linear term makes each
+increment at least one. Draw a single uniform $\xi$ on $[0,1]$.
+At split $j$ let $a_j(x)$ be the largest power of two $a\ge1$ with
+\[
+ d(x,\{v:G_j^6(v)\ge a\})\le R_j\xi/256 .
+\]
+Omit empty sets. Since $G_j^6(x)\ge12$, at least $a=8$ qualifies.
+The same random enlargement, relative to scale, determines every
+growth class. We can equivalently record the finite table of these
+tests at every site, split and threshold. Give each attainable
+table its probability and choose a representative radius fraction
+for it. This preserves the joint law of all the classes.
+
+\begin{lemma}[Total growth and variation along an edge]\label{totalgrowth}
+For $0\le j\le L$ we have $G_j^6(x)/2\le a_j(x)\le G_j^7(x)$ and
+$\sum_j G_j^7(x)\le70\widehat K$. For a fixed pair $x,y$ put
+\begin{equation}\label{T}
+ T=\sum_{j=0}^{L}R_j|a_j(x)-a_j(y)|.
+ \qquad\text{Then}\qquad \E_\xi T\le71680\widehat K d(x,y).
+\end{equation}
+\end{lemma}
+\begin{proof}
+The largest power at most $G_j^6(x)$ qualifies at $x$ itself. If
+$d(x,v)\le R_j/256$, then
+\[
+ B(v,64R_j)\subseteq B(x,128R_j),\qquad
+ B(x,R_j/128)\subseteq B(v,R_j/64).
+\]
+Hence $M_{j+6}(v)\le M_{j+7}(x)-1$ and
+$M_{j-6}(v)\ge M_{j-7}(x)+1$, so $G_j^6(v)\le G_j^7(x)$. Each
+increment of $M$ occurs at most $14$ times in the sum, which is
+therefore at most $14(L+14+\lceil\log_2 k\rceil)\le70\widehat K$.
+
+For a given $a$ the two tests disagree with probability at most
+$256d(x,y)/R_j$, since distance to a set is $1$-Lipschitz. When
+the maxima differ, their larger value witnesses such a disagreement.
+Thus $|a_j(x)-a_j(y)|$ is bounded by the sum of all thresholds
+whose tests differ. The sum of all powers that could qualify at
+either site is at most $2(G_j^7(x)+G_j^7(y))$. Multiply by the
+probability bound and $R_j$, then sum over splits to obtain
+$256\cdot 2\cdot 140\widehat K d(x,y)$. This needs no independence
+across scales.
+\end{proof}
+
+\head{Where a turn ends}
+At each site, every $i$ with $a_i\ge P$ protects the gaps
+\begin{equation}\label{protect}
+ [i-q,\ i+\log_2(a_i/P)]\cap[1,L].
+\end{equation}
+The upper reach ensures that a cut above $i$ has enough scale to
+pay for branching at $i$. The lower reach ensures that a cut at $c$
+rules out $a_i\ge P$ for $c\le i\le c+q$, where the prices will
+pay extra for that cut.
+
+Harada~\cite[Section 5.1]{harada} considers a uniform offset for
+periodic boundaries in a preliminary schedule that counts every job.
+Here we count only unprotected gaps, downwards from one. Draw one uniform
+offset $\sigma$ modulo $m$, independent of $\xi$, for the whole space.
+Make a \emph{cut} at each count congruent to $\sigma$. Write
+$\cut_c(x)$ for this bit and set $\cut_0=0$. The turn number at split
+$j$ is
+\[
+ r_j(x)=1+\sum_{c>j}\cut_c(x).
+\]
+In particular a cut at $j$ changes the guide only \emph{after} that
+split. When turn $r$ occurs, write $U_r(x)$ and $D_r(x)$ for its
+highest and lowest splits. Its endpoints are gaps $U_r+1$
+and $D_r$ when in $[1,L]$. Set $U_r=D_r=0$ for an absent turn.
+Let $I_{rc}$ indicate that $c$ is such
+an endpoint, zero for an absent turn. Each cut belongs to two turns.
+
+\begin{lemma}[Length and number of turns]\label{turns}
+There are at most $\nu$ turns at each site, each of length at most
+$1200m\Lambda$.
+\end{lemma}
+\begin{proof}
+Every $m$ consecutive counts include exactly one cut, so there
+are at most $\lceil L/m\rceil$ cuts and fewer than $m$ unprotected
+gaps inside a turn. By Lemma~\ref{totalgrowth} at most
+$70\widehat K/P\le70m$ indices protect gaps. Each covers at most
+$2q+2$ gaps since $a_i\le2\widehat K\le2^{q+1}$. The turn has one
+more split than internal gaps. Its length is therefore at most
+$m[1+70(2q+2)]\le1200m\Lambda$, using
+$q\le3(1+\ln\widehat K)\le6\Lambda$.
+\end{proof}
+
+\section{One competition at each split}\label{competition}
+Fix the geometry $\mathcal G=(\xi,\sigma)$. Group sites by
+$(a_j,\cut_j)$ so that the tree records a cut in time for the next
+guide. One competition per group keeps cells small and lets us
+detect separation.
+
+Bartal~\cite{bartal,bartal98} approximates metrics by random
+hierarchies, using truncated exponential radii in~\cite{bartal}.
+We minimize distance minus an exponential shift as in Miller, Peng
+and Xu~\cite[Algorithm 2]{mpx}, bounding the shifts and sharing them
+among distant centers. The count of local doublings follows
+Fakcharoenphol, Rao and Talwar~\cite[journal version, p.~488]{frt}.
+Here it sets the rate of the shifts, and the winning score enters the price.
+
+Harada~\cite[Sections 8.4 and 9.1]{harada} also builds prices from
+competing centers. At a large scale nearby children can share a
+center's draw, while different scales use independent draws. Here
+sites in one group share all the shifts, and the center that sets
+the price term also determines the cell.
+
+\head{Sharing a coin among distant centers}
+Scan the sites of each group in order. Take a site as a center
+if its distance from every earlier center in the group exceeds $R_j/8$.
+These centers form the group's \emph{net}. Give each new center
+the least nonnegative color unused by earlier centers within $16R_j$.
+For a nonempty group of class $a$ let $N$ be one plus the largest
+color used. We claim
+\[
+              N\le k,\qquad \ln N\le4a .
+\]
+Indeed each color below a chosen one occurs at an earlier center.
+This gives the first bound. For the second, consider
+all centers within $16R_j$ of a fixed center, including itself.
+Their balls of radius $R_j/64$ are disjoint. Their union lies within
+$64R_j$ of each of them, since their mutual distances are at most
+$32R_j$. At each center $v$ the ratio of the large ball size to the
+small one is at most
+\[
+ 2^{G_j^6(v)-12+1}\le \exp(2a).
+\]
+Here one unit allows for rounding the smaller logarithm and
+Lemma~\ref{totalgrowth} gives $G_j^6(v)\le2a$. Thus each small ball
+contains at least $\exp(-2a)$ times the size of the union. This
+bounds the neighborhood size, hence $N$, by $\exp(2a)$, and also
+bounds any set of centers in the group at pairwise distance at most $16R_j$.
+
+Use a fresh family of $N$ coins of rate $\beta(N)$ for each group
+at each split, shared by all guides. At a site $v$ in the group put
+\begin{equation}\label{competitionvalue}
+ F_j(v)=\min_{o\ \mathrm{in\ its\ net}}
+ \left\{d(v,o)/R_j-z_{j,\mathrm{group},\mathrm{color}(o)}\right\}.
+\end{equation}
+Take the nearest minimizer, then the first in site order.
+We call its color coin the \emph{winning coin}. Within the group
+$F_j$ is $1/R_j$-Lipschitz as a minimum of such functions. Since
+some center is within $R_j/8$, we have $-1\le F_j\le1/8$ and the
+winner is within $(1+1/8)R_j<2R_j$, since its coin is at most one.
+
+Starting with one cell, at each split refine by the group and the
+actual winning center. A node at split $j$ is a cell just before that
+split. Keep unary levels and write $u_j(x)$ for the node containing $x$.
+
+\begin{lemma}[One guide per node and distinct coins at separation]\label{node}
+Nets and colorings as above exist. For any such choice a node
+at split $j$ has diameter at most $8R_j$. Its sites have the
+same turn number and start split. Sites first separated there have
+different winning coins. The leaves after split zero are singletons.
+\end{lemma}
+\begin{proof}
+The greedy constructions and the packing estimate give existence.
+At the root use the diameter bound $R_L$ from the reduction. Elsewhere the preceding winner puts
+both sites within $2R_{j+1}$ of the same center. All cuts above $j$
+are recorded on the common path, fixing the turn and its start.
+
+Different groups use different coins. Within one group the two winning
+centers are at distance at most $(2+8+2)R_j$, so distinct winners
+have different colors. Finally at split zero every site belongs to
+its group's net. Its own score is nonpositive and all others are
+nonnegative since distinct sites are at least one apart. The nearest
+minimizer convention handles equality.
+\end{proof}
+
+\section{What the tree pays below a cut}\label{tree}
+The tree sees only the requests sent to it. We first analyze its
+cost for a fixed sequence whose length does not exceed the number
+of copies, then show why we can afford a whole path below a cut.
+
+We follow the reassignment framework of Bansal et al.~\cite{bbgn}.
+From Gor, Roy and Varadarajan~\cite[Algorithm 2]{grv} we take the idea
+of keeping reassignments local. Their algorithm descends through
+randomly chosen subtrees. Our rule gives each node a private order
+of copies by random price. Our proof of the local bound counts
+replacements by differentiating the cost of the extra copies held
+at that node.
+
+Write $\capc(u)$ for the number of copies in $u$ and $\dem(u)$ for
+the number of requests received there over the entire sequence.
+Let $N_s(u)$ count descendants exactly $s$ edges below $u$. For a
+node at split $j$ define its child excess and its cost per unit by
+\[
+ b(u)=\sum_{v\text{ child of }u}(\dem(v)-\capc(v))_+,\qquad
+ W(u)=R_j\left[1+\sum_{s=1}^{j+1}2^{-s}(s+1)^2\rho(N_s(u))\right],
+\]
+where $z_+=\max\{z,0\}$ and $\rho(N)=1+\ln N$. Branching deep in the subtree matters
+less because replacements there are cheap.
+
+\begin{lemma}[Local tree cost]\label{local}
+On any such hierarchy with node diameters at most $8R_j$ and
+single-site leaves, an integral online rule has expected cost at most
+\begin{equation}\label{localbound}
+                         32\sum_{u\ \mathrm{internal}} b(u) W(u).
+\end{equation}
+The estimate holds conditionally on the hierarchy and input if the
+rule draws its private randomness independently of both together.
+\end{lemma}
+\begin{proof}
+At every prefix keep a set of copies $S(u)$ of size
+$\min\{\dem_t(u),\capc(u)\}$, where $\dem_t$ is demand so far.
+At leaves take copies in label order. At an internal node the union $V$
+of the children's sets fits because the sum of their minima is at
+most either parent count. Complete $V$ to the required size with
+the cheapest remaining copies in a private order at $u$, breaking
+price ties by copy label. Call these
+copies \emph{extras}.
+
+Suppose the left leaf has one copy $a$, the right leaf has $b,c$
+and both the right leaf and the parent prefer $b$ to $c$.
+A request on the left adds $a$. A second finds that leaf full, so
+the parent inserts $b$ as an extra. Now a request on the right
+adds $b$ to the child's set, so the parent replaces its extra by
+$c$. The parent's sets grow from $\{a\}$ to $\{a,b\}$ to $\{a,b,c\}$.
+
+In general, once demand reaches capacity the set is full and stays
+fixed. Until then each arrival in the node adds one copy, because
+by induction the union either stays fixed or gains a single copy $i'$.
+If the union stays fixed, we need one more extra, so insert the
+cheapest copy outside the old $S(u)$. If the union gains $i'$
+from outside the old set, we can pass that gain upwards unchanged.
+The remaining case is that $i'$ was an extra. Since it now belongs
+to the union, replace it among the extras by the cheapest copy $i$
+outside the old set and pass $i$ upwards. In each case the old
+extras still available precede every outside copy, so we preserve
+cheapest completion and the sets are nested. Assign the new root
+copy irrevocably.
+
+\head{Charging an assignment}
+From the root, which was unsaturated just before the arrival, follow
+the request path while the nodes were unsaturated. A leaf supplies
+a copy at zero cost. Otherwise the last such node has a saturated
+path child, so it makes an insertion, at cost at most its diameter.
+Trace the gain back up. By the triangle inequality we need add only
+$d(i',i)$ at each replacement. Counting updates below saturated nodes
+as well can only increase this charge. At $u$ each insertion requires
+an arrival beyond a child's capacity, so the number $M$ of insertions
+is at most $b(u)$.
+
+\head{A replacement as a price increase}
+At $u$ take one independent family of coins for each depth $s$,
+one coin per descendant at that depth, of rate $\rho(N_s(u))$.
+We can use a smaller rate here because the proof will sum face
+terms over just one depth at a time. Use independent draws at
+different nodes. If $c_s(i)$ contains copy $i$ at depth $s$ below $u$,
+the price of $i$ at $u$ is
+\[
+ \mathfrak p(i)=-\sum_{s=1}^{j+1}(s+1)^{-2}z_{s,c_s(i)}\in[-1,0],
+\]
+since $(s+1)^{-2}<1/(s(s+1))$. Condition on the coins at strict
+descendants of $u$. This fixes the evolution of $V$, the incoming
+copies and the insertion times, independently of the coins at $u$.
+
+Let $A_t$ be the sum of extra prices after step $t$, with $A_0=0$.
+Since $V$ and the required size are fixed at each step, $A_t$ is
+a minimum of finitely many affine sums. At each gain of $V$ while the
+parent set grows, put
+\[
+ Y_t=A_t-A_{t-1}=
+ \begin{cases}
+ 0 &\text{on an unchanged gain},\\
+ \mathfrak p(i)-\mathfrak p(i') &\text{on a replacement}.
+ \end{cases}
+\]
+The difference is nonnegative because the old extra preceded the
+outside copy. To sum the
+increments, return to $A_t$. Each insertion decreases it
+by at most one, and after saturation a gain of $V$ simply removes
+an extra, increasing $A_t$ by a nonnegative amount. All other
+updates leave $A_t$ unchanged. Hence
+\[
+       0\ge A_{\rm end}\ge \sum_{t:\,V\text{ gains before saturation}}Y_t-M .
+\]
+Here we include the step reaching saturation if it is a gain.
+Thus the sum of the increments is at most $M$ over the whole cube,
+even when we fix any coin at its upper endpoint.
+
+\head{Counting crossings}
+At such a gain the incoming copy $i'$ is fixed by the conditioning.
+Differentiate $Y_t$ in the coin $z_{s,c_s(i')}$. The two minima
+are Lipschitz along this coordinate. Wherever a minimum is
+differentiable it has the slope of each attaining sum, since
+that sum minus the minimum has a local minimum of zero. All retained
+extras cancel. On a replacement, removing $i'$ contributes
+$+(s+1)^{-2}$ and adding $i$ cancels this exactly if it stays
+in the same descendant. Consequently, almost everywhere,
+\[
+ \partial_{z_{s,c_s(i')}}Y_t
+    =(s+1)^{-2}\ind\{\text{replacement between distinct depth-$s$ descendants}\}.
+\]
+
+Fix $s$, write $N=N_s(u)$ and $\rho=1+\ln N$, and use the
+fixed-coordinate bound of Lemma~\ref{ibp}. The minima defining
+$Y_t$ are uniformly Lipschitz along each coordinate, since there
+are only finitely many affine sums.
+For each gain the relevant coordinate is fixed before drawing the
+coins at $u$. Summing the interior terms costs at most $\rho M$.
+For the upper terms, group gains by their incoming descendant.
+On each of the $N$ faces their increments sum to at most $M$,
+so all upper terms together cost at most
+\[
+ N f_\rho(1)M=\frac{N\rho}{\euler N-1}M\le\rho M.
+\]
+The expected number of crossings at depth $s$ is therefore at most
+$2(s+1)^2\rho M$. A replacement first separated there costs at most
+$8R_j2^{1-s}$ by the parent diameter. Copies never separated are
+at the same site. Counting all crossings and including insertions
+gives expected cost at $u$ at most
+\[
+ 8R_j M+\sum_{s=1}^{j+1}8R_j2^{1-s}\,2(s+1)^2\rho(N_s(u))M
+ \le 32M W(u).
+\]
+Use $M\le b(u)$ and sum over nodes.
+\end{proof}
+
+\head{Two sums over depths}
+The weight discounts descendants by their depth below a node.
+A second discount comes from the scale of the node below the cut.
+We use the same estimate for both. Put
+\[
+       H_q=16(q+1)^3,\qquad A_q=20H_q^2 .
+\]
+For $v\ge1$ and $0\le f_s\le v\min\{2^s,2^q\}$,
+\[
+        1+\sum_{s=1}^b 2^{-s}(s+1)^2 f_s\le H_q v .
+\]
+Indeed the terms through $q$ cost at most $q(q+1)^2v$. For the
+rest, put $p(s)=s^2+6s+11$. Since
+$2p(s-1)-p(s)=(s+1)^2$, telescoping bounds the tail by
+$2^q v\,2^{-q}p(q)$. Together with the initial one these terms
+fit the claimed bound.
+
+\begin{lemma}[Path below a cut]\label{below}
+If $\cut_c(x)=1$, then
+\begin{equation}\label{pathcost}
+          \sum_{j<c} W(u_j(x))\le A_q P R_c ,
+          \qquad A_q\le 10^{11}\Lambda^6.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Every site in the child at split $c$ containing $x$ has this cut,
+since the group records it. At any lower split $i<c$ its growth
+class is at most $P2^{c-i}$ by~\eqref{protect}. If all classes in
+a node are at most $v\ge1$, its children can be distinguished by
+group and color by Lemma~\ref{node}. There are at most $2v$ groups
+(two cut bits and at most $\lfloor v\rfloor$ classes) and each has
+at most $\exp(4v)$ colors. Thus the log degree is at most $10v$.
+
+Fix $j<c$ and write $d'=c-j$. Descendants at depth $s$ arise by
+branching at splits $j,j-1,\ldots,j-s+1$. Bounding their number
+by the product of the maximum degrees at these levels gives
+\[
+ \ln N_s(u_j(x))\le10P\sum_{i=j-s+1}^{j}2^{c-i}
+                   \le10P\,2^{d'+s}.
+\]
+Also $1+\ln N_s\le K\le2^q$ by the site count. Apply the depth
+estimate with $f_s=1+\ln N_s$ and $v=20P\,2^{d'}$ to get
+$W(u_j(x))/R_j\le H_q\,20P\,2^{d'}$. Using just the site count
+gives the same bound with $2^q$ in place of $2^{d'}$.
+Now sum over $d'=1,\ldots,c$. The ratio $R_j/R_c=2^{-d'}$
+is at most $2^{-d'}(d'+1)^2$, so the depth estimate with
+$v=20P H_q$ gives the claim. Finally $A_q=5120(q+1)^6\le5120(7\Lambda)^6\le10^{11}\Lambda^6$.
+\end{proof}
+
+\section{What all the guides cost on one edge}\label{prices}
+A guide's output may depend on the same competition that separates
+it from the request. Before analyzing this random pair we must do
+a different calculation for a pair fixed before \emph{any} coins.
+How much can the prices of all the guides together add to the
+length of one offline edge? Harada~\cite[Sections 6.4--6.5]{harada}
+also charges a fixed edge for the risk that its endpoints choose
+different levels. Here we must sum over all the guides.
+
+\head{Choosing the weights}
+Fix $\mathcal G$. For each guide $1\le r\le\nu$, subtract the price at
+$x=x_t$ from the increase in the guide's optimum. Write $\mu_t$ for
+the expectation of this difference plus the boundary terms of
+Section~\ref{reduction}. We will show $\sum_t\mu_t\le4\OPT_r$ (Section~\ref{derivative}).
+To pay for moves we seek
+\[
+ R_j\Prob(\text{first separation of request and report at }j)
+              \le C\Lambda^2\,\frac{\mu_t}{w_{rj}(x)} .
+\]
+Thus we want weight $m$ on the $O(m\Lambda)$
+splits of a turn. At either endpoint $c$, Lemma~\ref{below} asks
+us to cover $P R_c$ in place of $R_j$, apart from powers of $\Lambda$.
+For $c\le j\le c+q$ we therefore add weight $P2^{c-j}$. Higher
+up the scale ratio makes a baseline $1/m$ sufficient. This gives
+\begin{equation}\label{weights}
+ w_{rj}=\frac1m+m\ind\{r_j=r\}
+      +P\!\!\sum_{\substack{1\le c\le L\\j-q\le c\le j}}\!\!2^{c-j}I_{rc},
+ \qquad p_{rj}=a_j w_{rj}.
+\end{equation}
+We suppress the site in formulas like~\eqref{weights}. Multiplication
+by $a_j$ offsets the dependence of the competition rate on growth.
+
+\begin{lemma}[Mean weight at a split]\label{mean}
+At any site and split, fixing $\xi$ and averaging over $\sigma$,
+\[
+ \E_\sigma\sum_r w_{rj}\le 11m.
+\]
+\end{lemma}
+\begin{proof}
+Exactly one guide serves the split. Once $\xi$ is fixed, each
+gap is either protected or has a fixed count. In the latter
+case exactly one offset cuts it. Thus each gap contributes
+two incidences with probability at most $1/m$, and the factors
+$2^{c-j}$ sum to less than two. The expected sum of the weights
+is therefore at most $\nu/m+m+4P/m$. This is at most $11m$ because
+$P=m^2$ and $\nu\le2+L/m\le6m^2$ by $L\le4\widehat K\le4m^3$.
+\end{proof}
+
+\head{Two corrections to the winning score}
+In Harada's prices~\cite[eq.~(8.3)]{harada} a shared draw has the
+same slope wherever it wins. Our weights can differ. The main
+price at split $j$ is $R_j p_{rj} F_j$. Its derivative
+in the winning coin, divided by $R_j$, is $-p_{rj}$. If the same
+coin wins at the report with a larger weight, subtracting the
+request's derivative gives the wrong sign. We therefore combine the winning slope with a partial derivative
+in a fresh coin that penalizes large weights more steeply. Use the sum of hinges
+\[
+              \Phi(p)=\sum_{l\ge0}(p-2^l/m)_+ .
+\]
+Since $w_{rj}\le1/m+m+2P\le4m^2$ and
+$a_j\le12+\lceil\log_2 k\rceil\le2\widehat K\le2m^3$,
+we have $1/m\le p_{rj}<2^{2q+4}/m$. Thus only the first
+$2q+4$ hinges can contribute. On this range $\Phi$ is
+$(2q+4)$-Lipschitz and $0\le\Phi(p)\le(2q+4)p$. One coin
+multiplies the entire sum.
+
+Below a guide's stop the tree must pay for itself. We can estimate
+the allowance at the source, but the exposed path starts at the
+destination's stop. To make a derivative of $J_t$ give the destination
+allowance minus the source allowance, add a coin with coefficient
+\[
+ Z_r(v)=
+ \begin{cases}
+ P R_{D_r(v)} & \text{if turn $r$ occurs at $v$ and $D_r(v)>0$},\\
+ 0 & \text{otherwise}.
+ \end{cases}
+\]
+Give each split a correction coin $\eta_{rj}$ and the allowance a
+stop coin $\eta_r$, each in an independent family of size one with
+rate $\beta(1)$. The complete price and distance are
+\begin{align}
+ \theta_r&=\sum_{j=0}^L R_j\bigl[p_{rj}F_j+\Phi(p_{rj})\eta_{rj}\bigr]
+                                      + Z_r \eta_r ,\label{priceformula}\\
+ d_r(x,y)&=d(x,y)+\sup_\omega
+        |\theta_{r,\omega}(x)-\theta_{r,\omega}(y)| .\label{metric}
+\end{align}
+The supremum over all price coins, competitions included, is finite
+by continuity on the cube. Since each absolute difference satisfies
+the triangle inequality, so does the supremum. Thus $\mathcal G$ fixes
+a metric $d_r$ in which every possible price is $1$-Lipschitz.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Draws within one simulation. Each row uses a separate part of the tape.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll@{}}
+\toprule
+Draw & What it determines together with earlier draws\\
+\midrule
+Common radius fraction $\xi$ & Growth classes $a_j$, protection, variation $T$\\
+Common offset $\sigma$ & Cuts, turns $[D_r,U_r]$, weights, metrics $d_r$\\
+Competition coins & Scores $F_j$, winners and the hierarchy\\
+Correction and stop coins & Complete prices $\theta_r$, reports and destinations\\
+Private tree coins & Orders of copies and actual assignments\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\head{The highest possible disagreement}
+Fix $x,y$ and $\xi$, hence $T$ in~\eqref{T}. The index $\kappa$
+bounds how high the sites can first differ in protection. We let
+it extend above the root to compare its scale directly with $T$.
+
+\begin{lemma}[Growth where cuts or turn numbers differ]\label{disagree}
+Among indices $i$ with $a_i(x)\ne a_i(y)$ take the highest upper end
+of a protecting interval at either site, \emph{before} clipping to
+$[1,L]$. Denote it by $\kappa$. If there is no such interval, all cuts and turn numbers
+coincide. Otherwise $P2^\kappa\le2T$. For every offset, a difference
+at $j$ in the cut bit or turn number implies
+\begin{equation}\label{high}
+               j\le \kappa,\qquad R_j\max\{a_j(x),a_j(y)\}\le2T .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Distinct dyadic values differ by at least half the larger.
+An interval attaining $\kappa$ comes from a value $a_i$ with
+$P2^\kappa=R_i a_i$, giving the first bound. Above $\kappa$ the sites have
+the same protection, hence the same counts and cuts because the
+offset is shared. This applies everywhere if no interval differs.
+
+When $a_j(x)\ne a_j(y)$ the second bound in~\eqref{high} is immediate,
+since $R_j\max\{a_j(x),a_j(y)\}\le2R_j|a_j(x)-a_j(y)|\le2T$.
+
+Now suppose the two values agree, say at $a$, and $j\le \kappa$.
+If $R_j a>2T\ge P2^\kappa$, then $a>P2^{\kappa-j}\ge P$. At both sites
+the same interval from~\eqref{protect} extends up to
+$j+\log_2(a/P)>\kappa$. Neither site can cut anywhere from that top
+down through $j$. They enter this range in the same turn, starting
+with turn one if the interval extends above $L$. Thus both cut bits
+are zero at $j$ and the turn numbers still agree. This proves
+\eqref{high} for every offset.
+\end{proof}
+
+\begin{lemma}[Sum of guide distances on a fixed edge]\label{pair}
+For $x,y$ fixed before the geometry is drawn,
+\begin{equation}\label{comparison}
+              \sum_r\E_{\mathcal G}d_r(x,y)
+                \le 10^{12}\Lambda^2 m\widehat K\,d(x,y).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Write $\delta=d(x,y)$ and use $\Delta$ for differences across
+the edge. We average over $\sigma$ at fixed $\xi$. We need a
+bound uniform in the price coins, since different guides may
+attain their suprema at different outcomes.
+
+\head{The price of a disagreement}
+At a split $j$ define
+\[
+ A_{rj}=R_j
+ \begin{cases}
+ |\Delta p_{rj}| &\text{in the same group},\\
+ p_{rj}(x)+p_{rj}(y)&\text{in different groups}.
+ \end{cases}
+\]
+In a common group $R_j|\Delta F_j|\le\delta$. Expand
+$\Delta(p_{rj}F_j)=p_{rj}(x)\Delta F_j+F_j(y)\Delta p_{rj}$.
+In different groups pay for both scores in full. Since $|F_j|\le1$
+and the correction is $(2q+4)$-Lipschitz in the weight, the absolute
+difference of the split terms in~\eqref{priceformula} is at most
+\begin{equation}\label{commoncost}
+             p_{rj}(x)\delta+(2q+5)A_{rj}.
+\end{equation}
+The first terms together cost at most $11m\cdot70\widehat K\delta$
+in expectation by Lemmas~\ref{mean} and~\ref{totalgrowth}.
+For the other terms we always have
+\begin{equation}\label{fullcost}
+  \E_\sigma\sum_r A_{rj}
+        \le22m R_j\max\{a_j(x),a_j(y)\}.
+\end{equation}
+If the classes differ, their maximum is at most twice their
+difference in absolute value. These splits therefore cost at most
+$44mT$ in the sum of the $A_{rj}$.
+
+\head{Which levels can matter}
+Suppose now that the classes agree at $j$. The danger is to
+condition on different cuts and then claim that a cut is rare.
+Instead, before drawing the offset, ask if \emph{any} offset can
+give different cuts or turn numbers here. We will pay the full
+bound~\eqref{fullcost} for every offset if the answer is yes.
+
+If $\kappa$ does not exist, no gap has different protection, so
+all cuts, turns and incidences agree. Otherwise set
+\[
+ V_j=\begin{cases}
+ \min\{2T,\,2\cdot2^q R_j\}& j\le\kappa+q,\\
+ 0&j>\kappa+q.
+ \end{cases}
+\]
+The extra $q$ levels above $\kappa$ allow for endpoint weights.
+The sum of $V_j$ is at most $(4q+10)T$. Indeed the at most
+$2q+1$ indices from $\kappa-q$ through $\kappa+q$ contribute
+at most $(4q+2)T$. The lower tail is bounded by
+$2\cdot2^q 2^{\kappa-q}\le4T/P$.
+If any offset gives a disagreement at $j$, Lemma~\ref{disagree}
+gives $j\le\kappa$ and $R_j a_j\le2T$. Since also $a_j\le2\cdot2^q$,
+the bound in~\eqref{fullcost} is at most $22m V_j$.
+
+\head{Endpoint incidences}
+If all offsets agree across the edge at $j$, only endpoint
+incidences can change $p_{rj}$. At a cut above $\kappa$ both
+incident turns agree by Lemma~\ref{disagree} and the common cut
+history. Thus only $c\le\kappa$ in $[j-q,j]$ can matter. For an
+incidence to differ, one site must cut at $c$. The lower reach
+of~\eqref{protect} then forces the common $a_j$ below $P$.
+Consequently a gap with differing incidences contributes at most
+$P^2 R_c|\Delta I_{rc}|$ to $A_{rj}$. At every gap, counting both
+incidences at both sites gives
+$\E_\sigma\sum_r|\Delta I_{rc}|\le4/m$ without conditioning.
+
+For every candidate gap we have $j\le\kappa+q$ and
+$P R_c\le P2^\kappa\le2T$, as well as $P R_c\le2^q R_j$.
+Thus $P R_c\le V_j$. These radii sum geometrically to at most
+twice their maximum, so in this case
+\[
+       \E_\sigma\sum_r A_{rj}\le(4P/m)\,2V_j=8mV_j .
+\]
+This is where the low growth required just above a cut pays for
+the extra weight. Combining the cases bounds the sum of the
+expected $A_{rj}$ by $44m(4q+11)T$.
+
+\head{Stops}
+Stops agree if $\kappa$ does not exist. Otherwise stops above
+$\kappa$ agree with their turn numbers. Each site has at most
+one turn ending at each gap, so
+\[
+ \sum_r|\Delta Z_r|\le2P\sum_{1\le c\le\min(\kappa,L)}R_c
+                       \le4P2^\kappa\le8T .
+\]
+Including the original distances we have proved
+\[
+ \sum_r\E_\sigma d_r(x,y)
+ \le(\nu+770m\widehat K)\delta+
+           \bigl[44(2q+5)m(4q+11)+8\bigr]T .
+\]
+Take expectation in $\xi$ using~\eqref{T}. Since $\nu\le6m^2$,
+$m\le2\widehat K$ and $q\le 3(1+\ln\widehat K)\le6\Lambda$,
+this proves~\eqref{comparison}.
+\end{proof}
+
+\section{Detecting separation with the winning coin}\label{derivative}
+Fix $\mathcal G$ and guide $r$. All probabilities and expectations
+in this section are conditional on that geometry. The edge from
+a request to its guide's report is random, so we can no longer
+treat it like the edge of Lemma~\ref{pair}. We will keep the
+request fixed and let the optimum change with the winning coin.
+
+We apply the alternating-path rule of Khuller, Mitchell and
+Vazirani~\cite{kmv} with a price on each copy. On the line, using distance $|x-i|$ and
+price $\theta(i)=\upsilon i$, subtracting $\theta(x)$ gives the
+cost $|x-i|+\upsilon(i-x)$ of Gor and Roy~\cite[Algorithm 1]{gr}.
+They draw $\upsilon$ once uniformly from $[-1/2,1/2]$. For other
+uses of prices on the line see Peng and Wu~\cite{pwr,pwd}.
+For child selection Harada~\cite[Lemma 8.2]{harada} adds the origin
+price and an error term to obtain nonnegative increments whose
+expected sum is at most three times the comparison cost.
+As in Harada's derivative formula~\cite[Lemma 8.3]{harada},
+the terms for previously occupied copies cancel. Here we work
+on the original sites, and the bound on the sum holds for every
+realization.
+
+\begin{lemma}[Price derivative of a prefix optimum]\label{price}
+Let $\theta$ be $1$-Lipschitz in a fixed metric $d_r$ for every
+point of a finite coin cube. Fix one coordinate line, with parameter
+$z$. Suppose the site prices along it are Lipschitz in $z$ with a
+common constant. Let
+$\mathcal C_t$ be the minimum cost of matching the prefix through $x_t$ with
+edge costs $d_r(x,i)+\theta(i)$, and $\mathcal C_0=0$.
+We can choose optima online whose occupied sets grow by one copy
+$y_t^{(r)}$ at each step. On the whole cube, including its faces,
+\[
+ J_t=\mathcal C_t-\mathcal C_{t-1}-\theta(x_t)\ge0,\qquad \sum_t J_t\le2\OPT_r ,
+\]
+where $\OPT_r$ is the unpriced optimum in $d_r$. On the chosen
+line $J_t$ is absolutely continuous and almost everywhere
+\begin{equation}\label{partial}
+ \partial_z J_t=\partial_z\theta(y_t^{(r)})-\partial_z\theta(x_t).
+\end{equation}
+Here the first derivative on the right is evaluated at the current report.
+\end{lemma}
+\begin{proof}
+Superpose the preceding optimum and any new optimum. From $x_t$
+follow alternating new and old edges. Each earlier request has one
+edge of each kind, so the path ends at a copy used only by the new
+matching. On every other component the costs agree, since replacing
+the dearer part by the cheaper would improve one optimum. Revert
+those components to the old edges. This adds only the end copy to
+the occupied set. Report that copy irrevocably for $x_t$ even if
+the new optimum assigns it to an earlier request.
+
+Deleting the edge from $x_t$ to some $i$ in a new optimum shows
+$\mathcal C_t-\mathcal C_{t-1}\ge d_r(x_t,i)+\theta(i)\ge\theta(x_t)$. Conversely,
+using an unpriced optimum $\pi_r$ at the final time and telescoping,
+\[
+ \sum_t J_t\le\sum_t\bigl[d_r(x_t,\pi_r(t))+
+                  \theta(\pi_r(t))-\theta(x_t)\bigr]\le2\OPT_r .
+\]
+Both inequalities are pointwise. On the chosen line every matching
+cost is Lipschitz, with constant at most the number of requests
+times the common price constant. The minimum has the same bound,
+so $J_t$ is Lipschitz and hence absolutely continuous. Outside one
+null set all prices and both optima are differentiable. At such a
+point freeze each attaining matching. Its cost minus the optimum has
+a local minimum of zero, so the two derivatives agree. This works
+even at ties. Since $d_r$ stays fixed and the occupied copies from
+the preceding step cancel, we get~\eqref{partial}. We never have to
+differentiate the choice of report.
+\end{proof}
+
+Apply Lemma~\ref{price} to~\eqref{priceformula}. Every coin enters
+through affine functions and finite minima, so on each axis the
+Lipschitz constants are uniform over all settings of the other
+coins. A single $\face$ includes the shared competitions and the
+private correction and stop coins of \emph{all} guides. There are
+at most $40\widehat K^2$ competition families, since $L+1\le5\widehat K$
+and at most $2\widehat K$ dyadic classes have two possible cut bits.
+There are at most $\nu(L+2)\le100\widehat K^2$ private coins.
+By Section~\ref{reduction} their combined face mass, including all
+competitions, is at most $140\widehat K^{2-90}\le1$.
+Thus $\face(1)\le2$.
+With $\mu_t=\face(J_t)$, positivity and linearity give
+\begin{equation}\label{increments}
+                 \sum_t\mu_t=\face\Big(\sum_tJ_t\Big)\le4\OPT_r .
+\end{equation}
+This is why the face terms need no separate accounting for each
+winning event. The fixed geometry is essential here because $\OPT_r$ is
+constant throughout the cube.
+
+\begin{lemma}[Separation and the signed change of stop]\label{seplemma}
+Write $x=x_t$, $y=y_t^{(r)}$, and $j_r$ for the first split
+separating $x,y$ from the top, with $j_r=-1$ for equal sites.
+One joint lottery of winners and reports works for all guides and
+all feasible sequences. With the nonnegative $\mu_t$ of~\eqref{increments},
+for every split $j$ we have
+\begin{align}
+ R_j\Prob(j_r=j)&\le 10^5\Lambda^2\mu_t/w_{rj}(x),\label{separate}\\
+ \E[Z_r(y)-Z_r(x)]&\le 10^5\Lambda^2\mu_t .\label{stopbound}
+\end{align}
+\end{lemma}
+\begin{proof}
+Put $p=p_{rj}(x)$ and let $h$ count the thresholds $2^l/m\le p$,
+$l\ge0$. We have $1\le h\le 2q+4\le16\Lambda$ and
+$2^{h-1}\le mp<2^h$. Put $g(u)=u-\Phi(u)/h$.
+Each of the first $h$ hinges is at least its linear part, so
+\[
+ g(u)\le\frac1h\sum_{l=0}^{h-1}2^l/m
+        =g(p)\ge\frac{2^{h-1}}{mh}\ge\frac{p}{2h}.
+\]
+Indeed, at $p$ the first $h$ hinges equal their linear parts
+and the others vanish. This includes equality at a threshold.
+
+Let $z$ be the winning coin at $x$ at split $j$ and put
+$\mathcal D=\partial_z+h^{-1}\partial_{\eta_{rj}}$. At any site $v$
+with weight $u=p_{rj}(v)$, the main term contributes a derivative
+$-R_j u$ in $z$ if this coin wins there, zero otherwise. The correction
+contributes $R_j\Phi(u)/h$ to the combined derivative in either case.
+These identities hold almost everywhere simultaneously at all sites,
+since different colors tie only on hyperplanes and centers of one
+color have identical slopes. Thus we may evaluate them at the random
+report $y$. Writing $p'=p_{rj}(y)$, formula~\eqref{partial} gives
+\[
+ \frac{\mathcal D J_t}{R_j}
+  =g(p)-\left[p'\ind\{z\text{ wins at }y\}-\Phi(p')/h\right].
+\]
+For the same winning coin the bracket equals $g(p')\le g(p)$. For any
+other winning coin, including one in another group, it is nonpositive.
+By Lemma~\ref{node} a first separation always falls in the latter case.
+Consequently
+\[
+            \mathcal D J_t\ge
+             R_j\frac{p}{2h}\ind\{j_r=j\}
+             \quad\text{almost everywhere}.
+\]
+
+For each color used at $x$ the nearest center of that color
+has a score decreasing in its own coin, while all other colors'
+scores stay fixed. Thus its winning interval is upper. Ties at an endpoint do not
+affect the integral. The scores and the report depend measurably
+on the coins, since they use only finitely many comparisons.
+Apply~\eqref{int} to $J_t$ with this selection, without conditioning
+on the report or on earlier splits. Apply its fixed-coordinate
+case to the correction coin. This gives
+\[
+ \E\,\mathcal D J_t\le
+       [\beta(N)+\beta(1)/h]\mu_t
+       \le 408\Lambda a_j(x)\mu_t ,
+\]
+since $\ln N\le4a_j(x)$, $\ln\widehat K\le2\Lambda$ and
+$a_j(x)\ge1$. Multiply by $2h/p$ and use $p=a_j(x)w_{rj}(x)$ to
+obtain~\eqref{separate}. Finally the stop coin has derivative
+$\partial_{\eta_r}J_t=Z_r(y)-Z_r(x)$ almost everywhere. Its rate
+is at most $200\Lambda$, so the same fixed-coordinate estimate
+gives~\eqref{stopbound}. The function $J_t$ is nonnegative, but
+its derivative can have either sign.
+
+Finally record the winners and reports at all feasible histories
+as in Section~\ref{rule}. Their joint table has a finite law, and
+both left sides depend only on that table. The numbers $\mu_t$
+remain the integrals on the original cube, including its faces.
+\end{proof}
+
+\section{Redirecting requests and paying for both ends}\label{redirect}
+All guides see the original prefix in the component. Denote the site
+of guide $r$'s report for request $x=x_t$ by $y^{(r)}_t$. Write
+$j_r$ for the highest split separating $x$ and that report, taking
+$j_r=-1$ for equal sites. Call $j$ eligible if $j_r=j$ for
+$r=r_j(x)$. If a split is eligible, move to the report of the
+guide at the highest eligible split. Otherwise stay at $x$. Denote the destination
+by $\widetilde x_t$. Only these destinations are passed to the
+independent tree rule of Lemma~\ref{local}.
+
+By Lemma~\ref{local} and the triangle inequality, the expected
+cost conditional on the hierarchy and all reports is at most
+\begin{equation}\label{totalcost}
+             \sum_t d(x_t,\widetilde x_t)+32\sum_u W(u)b(u),
+\end{equation}
+where $b$ now counts excess for the destinations. As in
+Figure~\ref{pathfig}, the path we charge follows the request down
+to the move and its destination thereafter. We first bound
+this expression path by path, then average.
+
+At one arrival $x=x_t$ abbreviate $y=y^{(r)}_t$ when discussing
+guide $r$. We charge for the move itself, for a possible error
+above the turn and for the path below the destination's stop.
+Write $U=U_r(x)$ and $D=D_r(x)$. Define the three charges by
+\begin{align*}
+ \mathrm{travel}_{tr}
+   &=\sum_{j:\,r_j(x)=r} R_j\ind\{j_r=j\},\\
+ \mathrm{upper}_{tr}
+   &=P R_{U+1}\ind\{j_r\ge U+1\}
+      \quad\text{if the turn is present and $U<L$, and zero otherwise},\\
+ \mathrm{lower}_{tr}
+   &=Z_r(y)-Z_r(x)+Z_r(x)\ind\{j_r\ge D\}.
+\end{align*}
+The difference in the last line lets us use~\eqref{stopbound}
+without conditioning on which guide made the move.
+
+\begin{lemma}[A move and two ways to lose the certificate]\label{decomp}
+The lower charge is nonnegative for every guide and equals $Z_r(y)$
+whenever $j_r$ is in its turn at $x$. The expression
+in~\eqref{totalcost} is at most
+\begin{equation}\label{charges}
+ (8+64A_q)\sum_t\sum_{r=1}^{\nu}
+     \bigl(\mathrm{travel}_{tr}+\mathrm{upper}_{tr}+\mathrm{lower}_{tr}\bigr).
+\end{equation}
+\end{lemma}
+\begin{proof}
+If $Z_r(x)=0$ or $j_r\ge D$, the lower charge equals $Z_r(y)$.
+This includes an absent turn and every eligible split of this
+guide. Otherwise the paths agree through split $D>0$, including
+its cut bit and all earlier cuts. The same turn ends there at
+both sites, so the lower charge vanishes.
+
+At each node take its guide from Lemma~\ref{node}. Use this guide's
+\emph{whole} injection from original requests to copies, even for
+requests redirected by other guides. Among destinations in a child,
+those whose reports under this injection lie there number at most
+the child's capacity. Charge $W(u)$ to each remaining destination
+there. This covers all positive excesses.
+
+Suppose the request moves at $j$. Its source and destination
+belong to the same node just before $j$, so eight times the travel
+charge pays for the move. The two sites share the same guide at $j$
+by Lemma~\ref{node}. Its report is the destination, so there is no
+charge at $j$ or anywhere below it on the destination path while this
+turn lasts. If $D_r(y)>0$, Lemma~\ref{below} at that cut pays for
+the entire remaining path, however many later turns it crosses.
+This costs at most $A_q Z_r(y)=A_q\,\mathrm{lower}_{tr}$. A stop at
+zero leaves nothing to pay.
+
+At a split $i$ above the move, or anywhere if there was no move,
+source and destination lie in the same child. A charge there from
+guide $r=r_i(x)$ requires $j_r\ge i$. If $j_r\le U_r(x)$, then
+$j_r$ lies in that same turn and is eligible, forcing a move at
+least as high as $i$, a contradiction. Thus $j_r\ge U_r(x)+1$.
+This is impossible in the initial turn. Otherwise gap $U_r(x)+1$
+is a cut, so a single application of Lemma~\ref{below} covers
+all these charges for the turn at cost at most
+$A_q\,\mathrm{upper}_{tr}$.
+
+The tree terms in~\eqref{totalcost} carry a factor of $32$.
+Allowing $32A_q$ for each end and eight for travel gives the common
+factor in~\eqref{charges}. Nonnegativity lets us sum over all guides.
+\end{proof}
+
+\head{The same estimate at either endpoint}
+Fix $\mathcal G$, the request and a turn $r$ present there.
+Write $\mu_t$ for this guide's bound from Section~\ref{derivative}.
+For either endpoint $c=U_r(x)+1$ or $D_r(x)$ in $[1,L]$,
+\begin{equation}\label{endestimate}
+              P R_c\,\Prob(j_r\ge c)\le(q+2)\,10^5\Lambda^2\mu_t .
+\end{equation}
+Indeed, multiply the separation estimate~\eqref{separate} by
+$P2^{c-j}$ and sum over $j\ge c$. Through $c+q$ the weight
+$w_{rj}(x)$ is at least $P2^{c-j}$, so these at most $q+1$ terms
+each cost at most $10^5\Lambda^2\mu_t$. Farther up use $w_{rj}(x)\ge1/m$.
+The remaining multipliers sum to at most
+$mP\sum_{j>c+q}2^{c-j}=m^3 2^{-q}=1$.
+
+\head{When the destination stops elsewhere}
+The upper charge now has the required bound. At the lower end,
+\eqref{endestimate} concerns the source cut, while the exposed
+path starts at the destination cut. Harada~\cite[Section 8.5]{harada}
+passes from origin to destination scales by balancing capacities,
+padding the sequence if necessary. Here we use the signed change
+of stop. Lemma~\ref{decomp} gives
+the pointwise comparison
+\begin{equation}\label{signedstop}
+ Z_r(y)\ind\{\text{guide $r$ made the move}\}
+ \le\mathrm{lower}_{tr}
+ =Z_r(y)-Z_r(x)+Z_r(x)\ind\{j_r\ge D_r(x)\}.
+\end{equation}
+Take expectations before deciding which guide paid. Apply
+\eqref{stopbound} to the signed difference and~\eqref{endestimate}
+to the last term when $Z_r(x)>0$. This works even if the turn
+is absent at $x$, since then the last term is zero.
+
+\begin{proof}[Competitive bound in Theorem~\ref{main}]
+For each guide and arrival both endpoint charges have expectation
+$O(\Lambda^3\mu_t)$ by~\eqref{endestimate} and~\eqref{signedstop}.
+For travel the weight is at least $m$ throughout the turn, so
+\eqref{separate} pays $O(\Lambda^2\mu_t/m)$ at each of its
+$O(m\Lambda)$ splits. Thus the sum of all three charges costs
+$O(\Lambda^3\mu_t)$ in expectation. The common factor
+$8+64A_q=O(\Lambda^6)$ makes this $O(\Lambda^9\mu_t)$.
+
+Sum over arrivals for this guide. By~\eqref{increments} we pay
+at most $C\Lambda^9\OPT_r$. The private tree coins still have their
+original law given all guide choices and the hierarchy, so
+\eqref{totalcost} applies. For the remaining average fix one
+optimal matching $\pi$ in $d$ before drawing $\mathcal G$.
+Use it in every guide metric. Lemma~\ref{pair} gives
+\[
+ \E\,\ALG
+ \le C\Lambda^9\sum_r\E_{\mathcal G}\OPT_r
+ \le C\Lambda^9\sum_t\sum_r\E_{\mathcal G}d_r(x_t,\pi(t))
+ \le C'\Lambda^{\LogLogPower} m\widehat K\,\OPT .
+\]
+Of the eleven powers, six come from the two depth sums below a
+cut, one from the turn length or endpoint sum, two from separation
+and two from comparing guide distances on a fixed edge. Since
+$m<2\widehat K^{1/3}$ and $\widehat K\le2K$, we have
+$m\widehat K=O(K^{4/3})$. Lemma~\ref{aspect} gives the claimed
+bound in the original metric, absorbing the factor $24$ and the
+additional unit in the ratio. If $\OPT=0$, every projection is
+free and the local rule suffices throughout. This includes the
+empty sequence.
+
+For fixed input the threshold tests and offset fix the guide metrics.
+All comparisons are measurable and costs are bounded.
+\end{proof}
+
+\section{Running time}\label{runtime}
+One program must work on every tape, including ties. It must
+compute a supremum over real prices exactly and handle arbitrary
+distances without a loop whose length depends on their spread.
+
+\head{The machine}
+The program has two finite commands, setup and response. The $k$
+copies have labels $0,\ldots,k-1$ and may share points. Requests
+can be arbitrary points of the metric. Setup runs once, even for
+an empty history. All natural and real cells start at zero except
+natural cell zero, which holds $k$. Each arrival runs the response
+on the saved state and returns the label in natural cell zero.
+The program receives neither the final length nor a stop signal.
+
+Only direct addresses are literals. We can copy cells, load or store
+via a natural address, clear a natural cell, increment it, decrement it
+down to zero or convert it to real. Reals support exact $+,-,\times,/,\ln,\exp$.
+There is no floor, rounding or real-to-integer conversion.
+One real can hold unbounded data. To read successive binary digits of
+a real in $[0,1)$, double it and subtract one if the result is at least one,
+paying for each operation. Branches test $\le$ on cells of the same
+type. Loops read their count from a natural cell on entry.
+
+We charge one step per primitive, sequence dispatch, branch, loop
+entry and loop iteration, and one each for loading $k$, receiving a
+request and emitting a label. The tape has one independent uniform
+$[0,1]$ coordinate per step of the time budget. Each draw reads the
+next coordinate, clamping it to $[0,1]$ even on tapes outside the
+support of this law. Each distance query takes two labels or, at
+most $k$ times per arrival, the current request and one label.
+Draws and queries are primitives. The clock, tape position and
+remaining quota are hidden. The program gets no point identifiers
+or distance table. It must avoid invalid queries, tape exhaustion,
+division by zero and logarithms of nonpositive numbers on every run.
+
+Fix a history and restrict the metric to the server sites and
+the requests in that history. Each query gives the same answer,
+so induction on the run gives identical states, outputs and step
+counts on every tape. Assignment costs and the optimum agree, so legality, time,
+measurability and the cost bound transfer from this finite subspace.
+Even for different subspaces the same program on the same tape
+gives identical answers on common prefixes.
+
+\head{Computing the exact distance}
+Fix the geometry and one guide. Group the color coins for one
+split into one block, and give each remaining price coin its own
+block. Write the price as $\sum_{\ell} T_{\ell}(x,z_{\ell})$ over these disjoint
+blocks. A coin shared with another guide occurs just once here, so
+\[
+ d_r(x,y)-d(x,y)=\max_{(u,v)\in\{(x,y),(y,x)\}}
+           \sum_{\ell}\max_{z_{\ell}}\{T_{\ell}(u,z_{\ell})-T_{\ell}(v,z_{\ell})\}.
+\]
+For a fixed direction the block maximizers can be combined, whereas
+taking absolute values inside the sum would allow different directions.
+
+For a correction or stop coin the difference is linear, so its
+maximum is the larger endpoint value. For a competition divide
+by $R_j$ and write $p_u=p_{rj}(u)$ and similarly for $v$. Since
+$p_v\ge0$, subtracting the minimum score at $v$ amounts to taking
+the maximum over centers $o$ in its net of
+\[
+       \max_z\{p_u F_j(u)-p_v(d(v,o)/R_j-z_o)\},
+\]
+where $z_o$ denotes the coin of $o$'s group and color. We need
+not require $o$ to win. Fix $o$, keep $z_o=\zeta$ and put all other
+coins at zero. This leaves the subtracted term unchanged and can
+only increase $F_j(u)$.
+
+Write $f(\zeta)$ for the resulting score $F_j(u)$. Its lines have slope $0$ or $-1$, so on $[0,1]$
+\[
+       f(\zeta)=\min\{f(0),f(1)+1-\zeta\}.
+\]
+Indeed each side of the minimum bounds $f(\zeta)$ from above.
+A line attaining $f(\zeta)$ also attains the minimum at zero if
+constant, or at one if decreasing, giving equality. Thus two scans
+of the net at $u$ suffice, even if the groups differ. Up to the
+breakpoint $f(1)+1-f(0)\in[0,1]$ the directed difference is
+nondecreasing, and thereafter it is affine. Test the breakpoint
+and one, then maximize over $o$.
+
+\head{Setup and replay}
+Setup saves a polynomial number of draws and queries all copy
+distances. At each arrival use the $k$ request queries to find
+the first nearest copy. Save its label and update the projected
+optimum $Q_t$. If $Q_t>H$, set $H=2Q_t$. Starting at $H=0$ avoids
+any search over distance magnitudes.
+
+On \emph{every} arrival recompute the components and replay the
+projected prefix, including the new request. Propagate minimum
+labels across distances at most $H$ for $k$ synchronous rounds.
+Every simple path has fewer than $k$ edges, so this identifies
+each component by its least label. Visit components in label order,
+numbering copies locally from zero in increasing global order and
+retaining the chronological order of requests. At $H=0$ assign
+successive copies at each site without dividing. For $H>0$ rescale as
+in Lemma~\ref{aspect}, preserving zeros. An empty local history contributes no answers.
+
+With the same budget the saved draws and fixed orders reproduce
+all earlier answers, so the live map stays unchanged. At a reset
+use the exchanges of Lemma~\ref{aspect} on the earlier rows only,
+keeping the permutation and its inverse in arrays. Compose with
+the old live map before translating the current answer.
+There are at most $k$ replays of at most $k$ requests each.
+
+\head{The saved draws}
+The first draw is $\xi$. For the second draw $U$ let $\sigma$ be
+the least $i\in\{0,\ldots,m-1\}$ with $mU\le i+1$. This gives
+each offset equal length and sends zero to zero. Index three disjoint
+arrays by split, group and color, by guide and correction split
+(with a separate slot for the stop), and by ancestor split, descendant
+level and least local label in the descendant. That label identifies
+the descendant at its level, hence its ancestor at the given split.
+Thus the private tree draws remain independent uniforms given the
+hierarchy. Lemma~\ref{aspect} allows reuse across components and budgets.
+
+Transform a uniform draw $U$ into a coin of rate $\beta$ by
+$-\ln(1-U(1-\euler^{-\beta}))/\beta$. The logarithm's argument is
+at least $\euler^{-\beta}>0$, including at $U=1$. Use $\beta(N)$
+for a group with $N$ colors, $\beta(1)$ for corrections and stops,
+and $1+\ln N_s(u)$ for the private family at node $u$ and depth $s$.
+
+There are $O(K)$ levels, $O(m^2)$ guides, $O(\Lambda)$ groups per
+level and at most $k$ centers per level. The greedy coloring gives
+$N$ directly. There are at most $k(L+2)$ nodes, hence at most
+$k^2(L+2)^2$ node--descendant pairs. By Table~\ref{parameters},
+allowing both values of the cut bit per growth class, the three arrays fit in
+cubes of side $256(k+1)$. Thus the $(k+1)^{29}$ draws saved at
+setup suffice, since $2+3[256(k+1)]^3\le(k+1)^{29}$ for $k\ge1$.
+
+Scans give balls, cuts, centers, colors and descendant counts.
+Each correction sums $O(\Lambda)$ hinges. Thus guide distances,
+prices, eligibility tests and tree updates take polynomial work.
+
+\head{Cheapest paths}
+For $Q_t$ and the priced optima direct unused edges from requests to
+copies at their given costs and matched edges backwards at negated
+costs. A negative cycle would improve the old optimum. Each augmenting
+path gives a matching and one attains the optimum increment by Lemma~\ref{price}.
+
+Work backwards from the free copies. Initially only they have a
+finite distance, zero. In each round, for every occupied copy $i$
+held by request $x$, try each copy $j$ in label order. To the
+previous distance of $j$ add the cost of assigning $x$ to $j$
+minus its cost at $i$. Keep the incumbent on equality. This
+synchronous update allows one more reassignment. Initially and
+after each round scan the possible first copies in the same order,
+adding the new request's edge cost to the current distance.
+Again keep the incumbent on equality. Store the resulting assignments
+and free terminal label with each finite distance.
+
+Removing a cycle cannot increase cost. A cheapest walk with the
+fewest edges is therefore simple, and the tie rule favors the
+earliest round attaining the minimum. As many rounds as earlier
+requests suffice. Each round uses at most $k^2$ trials, each
+copying at most $k$ assignments.
+
+All indices are polynomially bounded in $k$, so increments and
+decrements suffice for their sums and products. Bounded ceilings
+use comparisons with successive counters converted to reals.
+Loops can skip further work on success. Thus one polynomial
+$A(k+1)^d$ covers setup and all arrivals on every tape, counting
+operations on exact reals, not bit operations.
+
+\section{The remaining gap}\label{gap}
+Harada~\cite{harada} showed that the two logarithmic losses need
+not multiply in full. Here the saving is a power of $\log k$.
+We can cross a split
+by a short move in the original space, and the matching that chooses
+the move certifies capacity on the tree. By changing guides only
+where growth permits it, we limit the tree cost when that certificate
+expires. Varying the turn length alone takes the present count no
+further than exponent $4/3$. With the iterated logarithm included,
+the improvement is asymptotic. The question of Bansal et al.\
+\cite[Section 5]{bbgn} remains open in both directions.
+
+\begin{enumerate}[leftmargin=1.75em,label=\arabic*.]
+\item Can a randomized algorithm achieve $O(\log k)$ in every metric
+space against an oblivious adversary, or can one prove an
+$\omega(\log k)$ lower bound in that model?
+With the present guides, shortening turns reduces the cost of
+moves but raises the cost of changes, so one of these estimates
+would have to improve.
+\item In the competitive ratio of Theorem~\ref{main}, can we replace
+$k$ by the number of distinct server sites, as in Harada's
+bound~\cite[Theorem 1.1]{harada}?
+\end{enumerate}
+
+\section{Methods and verification}\label{methods}
+The author chose the problem, set the goals and the standard of proof, led the research strategy, and built and directed the multi-agent pipeline in which AI systems worked out most of the arguments and wrote the Lean proof.
+The author takes responsibility for the paper. Trust in the formal result rests on the formal definitions and the Lean kernel.
+
+Lean~4 verifies both bounds in Theorem~\ref{main} for a single
+program, counting operations on exact reals, not bit operations.
+The proof of \lean{\RuntimeDeclaration} uses the reset $H=2Q_t$,
+the fixed tie order and the saved draws of Section~\ref{runtime}.
+
+Version 1.0.0 of the library uses Lean~4.36.0 with Mathlib
+revision \lean{fc4f59e577fe}. Table~\ref{verification} lists the
+declarations in the namespace \lean{OnlineMetricMatching.PaperResults}.
+
+\begin{center}
+\begin{minipage}{\linewidth}
+\centering\small
+\captionof{table}{Lean declarations for cost, running time and supporting results.}\label{verification}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+Result & Content & Declaration in \lean{PaperResults}\\
+\midrule
+Theorem~\ref{main} & Cost and running time & \lean{polynomialMatchingBound}\\
+ & Cost alone & \lean{matchingBound}\\
+Lemma~\ref{aspect} & Replay & \lean{replay\_at\_bounded\_aspect}\\
+Lemma~\ref{ibp} & Winning intervals & \lean{winning\_intervals}\\
+ & One fixed coin & \lean{fixed\_coordinate}\\
+Lemma~\ref{totalgrowth} & Ball growth & \lean{growth\_and\_variation}\\
+Lemma~\ref{turns} & Turns & \lean{turn\_length\_and\_count}\\
+Lemma~\ref{node} & Geometry of a node & \lean{node\_geometry}\\
+Lemma~\ref{local} & Local cost & \lean{local\_tree\_cost}\\
+Lemma~\ref{below} & Path below a cut & \lean{path\_below\_cut}\\
+Lemma~\ref{mean} & Mean weight & \lean{mean\_weight}\\
+Lemma~\ref{disagree} & Disagreements & \lean{growth\_at\_disagreement}\\
+Lemma~\ref{pair} & One offline edge & \lean{sum\_guideDist\_le}\\
+Lemma~\ref{price} & Price derivative & \lean{prefix\_optimum\_derivative}\\
+Lemma~\ref{seplemma} & Separation and stops & \lean{separation\_and\_stop}\\
+Equation~\eqref{totalcost} & Cost after a move & \lean{redirected\_cost}\\
+Lemma~\ref{decomp} & Redirection & \lean{redirection\_charges}\\
+Equation~\eqref{endestimate} & Endpoint charge & \lean{endpoint\_charge}\\
+Equation~\eqref{signedstop} & Destination stop & \lean{stop\_payment}\\
+\bottomrule
+\end{tabular*}
+\end{minipage}
+\end{center}
+
+\titleformat{name=\section,numberless}
+  {\large\bfseries\color{ink}\ifvmode\nobreak\fi}{}{0pt}
+  {\phantomsection\addcontentsline{toc}{section}{References}}
+\begin{thebibliography}{99}
+\small\setlength{\itemsep}{.08\baselineskip}
+\interlinepenalty=10000
+\bibitem{bbgn}
+Nikhil Bansal, Niv Buchbinder, Anupam Gupta and Joseph (Seffi) Naor.
+An $O(\log^2 k)$-competitive algorithm for metric bipartite matching.
+\emph{ESA}, 522--533, 2007. \doi{10.1007/978-3-540-75520-3_47}.
+Journal version, A randomized $O(\log^2 k)$-competitive
+algorithm for metric bipartite matching.
+\emph{Algorithmica} 68(2), 390--403, 2014.
+\doi{10.1007/s00453-012-9676-9}.
+
+\bibitem{bgjppr}
+Nikhil Bansal, Sreenivas Gollapudi, Peyman Jabbarzade,
+Debmalya Panigrahi, Manish Purohit and Mohammad Roghani.
+A constant-competitive algorithm for stochastic online metric matching.
+\arxiv{2612.12210}, 2026.
+
+\bibitem{bartal}
+Yair Bartal.
+Probabilistic approximation of metric spaces and its algorithmic applications.
+\emph{FOCS}, 184--193, 1996. \doi{10.1109/SFCS.1996.548477}.
+
+\bibitem{bartal98}
+Yair Bartal. On approximating arbitrary metrics by tree metrics.
+\emph{STOC}, 161--168, 1998.
+
+\bibitem{bcr}
+S\'ebastien Bubeck, Christian Coester and Yuval Rabani.
+The randomized $k$-server conjecture is false!
+\arxiv{2211.05753v2}, 2023.
+
+\bibitem{dr}
+Syamantak Das and Sharath Raghvendra.
+Optimal deterministic online matching and transportation in doubling spaces.
+\arxiv{2612.32911}, 2026.
+
+\bibitem{fmv}
+Jittat Fakcharoenphol, Pasin Manurangsi and Phanu Vajanopath.
+$O(1)$-competitive stochastic online metric matching in general metrics.
+\arxiv{2611.39159}, 2026.
+
+\bibitem{frt}
+J. Fakcharoenphol, S. Rao and K. Talwar.
+A tight bound on approximating arbitrary metrics by tree metrics.
+\emph{STOC}, 448--455, 2003.
+\doi{10.1145/780542.780608}.
+Journal version, \emph{Journal of Computer and System Sciences}
+69, 485--497, 2004. \doi{10.1016/j.jcss.2004.04.011}.
+
+\bibitem{gr}
+Parth Gor and Sourya Roy.
+Optimal online metric matching on the line.
+\arxiv{2612.47451v1}, 2026.
+
+\bibitem{grv}
+Parth Gor, Sourya Roy and Kasturi Varadarajan.
+Near-optimal online metric matching on $\Delta$-ary HSTs.
+\arxiv{2609.25292v3}, 2026.
+
+\bibitem{ggpw}
+Anupam Gupta, Guru Guruganesh, Binghui Peng and David Wajc.
+Stochastic online metric matching. \emph{ICALP}, 2019.
+\doi{10.4230/LIPIcs.ICALP.2019.67}.
+
+\bibitem{gl}
+Anupam Gupta and Kevin Lewi.
+The online metric matching problem for doubling metrics.
+\emph{ICALP}, 424--435, 2012. \doi{10.1007/978-3-642-31594-7_36}.
+
+\bibitem{harada-iid}
+Tsubasa Harada. Online metric matching with unknown i.i.d.\ arrivals.
+\arxiv{2611.04275}, 2026.
+
+\bibitem{harada}
+Tsubasa Harada.
+An $o(\log^2 n)$-competitive randomized algorithm for online metric matching.
+\href{https://hexagonmath.org/2612.08569v1}{Hexagon 2612.08569v1},
+26 December 2026.
+
+\bibitem{kp}
+Bala Kalyanasundaram and Kirk Pruhs.
+Online weighted matching.
+\emph{Journal of Algorithms} 14(3), 478--488, 1993.
+\doi{10.1006/jagm.1993.1026}.
+
+\bibitem{kmv}
+Samir Khuller, Stephen G. Mitchell and Vijay V. Vazirani.
+On-line algorithms for weighted bipartite matching and stable marriages.
+\emph{Theoretical Computer Science} 127(2), 255--267, 1994.
+\doi{10.1016/0304-3975(94)90042-6}.
+\href{https://www.cs.umd.edu/users/samir/grant/icalp91.pdf}{Conference version},
+Section~2.1.
+
+\bibitem{mnp}
+Adam Meyerson, Akash Nanavati and Laura Poplawski.
+Randomized online algorithms for minimum metric bipartite matching.
+\emph{SODA}, 954--959, 2006.
+\doi{10.1145/1109557.1109662}.
+
+\bibitem{mpx}
+Gary L. Miller, Richard Peng and Shen Chen Xu.
+Parallel graph decompositions using random shifts.
+\arxiv{1307.3692}, 2013.
+
+\bibitem{nr}
+Krati Nayyar and Sharath Raghvendra.
+An input sensitive online algorithm for the metric bipartite matching
+problem. \emph{FOCS}, 505--515, 2017. \doi{10.1109/FOCS.2017.53}.
+
+\bibitem{pwr}
+Qian Peng and Peiwei Wu.
+Polynomial-time tight $\Theta(\sqrt{\log n})$-competitive randomized online
+metric matching on the real line. Zenodo, version 1.1.1, 2026.
+\doi{10.5281/zenodo.25758166}.
+
+\bibitem{pwd}
+Qian Peng and Peiwei Wu.
+Deterministic online metric matching on the real line with competitive
+ratio $(\log n)^{1/2+o(1)}$. Zenodo, version 2.0.2, 2026.
+\doi{10.5281/zenodo.25768225}.
+
+\bibitem{pwsqrt}
+Qian Peng and Peiwei Wu.
+Deterministic polynomial-time $O(\sqrt{\log n})$-competitive
+online metric matching on the real line.
+Zenodo, version 1.0.0, 2026. \doi{10.5281/zenodo.25825457}.
+
+\bibitem{ps}
+Enoch Peserico and Michele Scquizzato.
+Matching on the line admits no $o(\sqrt{\log n})$-competitive algorithm.
+\emph{ICALP}, 2021. \doi{10.4230/LIPIcs.ICALP.2021.103}.
+
+\bibitem{rag16}
+Sharath Raghvendra.
+A robust and optimal online algorithm for minimum metric bipartite matching.
+\emph{APPROX/RANDOM}, 2016. \doi{10.4230/LIPIcs.APPROX-RANDOM.2016.18}.
+
+\bibitem{rag18}
+Sharath Raghvendra.
+Optimal analysis of an online algorithm for the bipartite matching problem
+on a line. \emph{SoCG}, 2018. \doi{10.4230/LIPIcs.SoCG.2018.67}.
+\end{thebibliography}
+\end{document}
+% End of article.

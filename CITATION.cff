@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "Please cite the paper and the Lean formalization. For a proof check, identify the commit you used."
+title: "A (log k)^{4/3+o(1)}-competitive algorithm for online metric matching (Lean formalization)"
+type: software
+version: "1.0.0"
+date-released: 2026-12-31
+url: "https://github.com/abenenson/online-metric-matching/releases/tag/v1.0.0"
+authors:
+  - family-names: Benenson
+    given-names: Adam
+    orcid: "https://orcid.org/0009-0004-9410-929X"
+license: Apache-2.0
+repository-code: "https://github.com/abenenson/online-metric-matching"
+keywords:
+  - Lean 4
+  - formal verification
+  - online metric matching
+  - competitive analysis
+  - randomized algorithms
+  - online algorithms
+preferred-citation:
+  type: unpublished
+  title: "A (log k)^{4/3+o(1)}-competitive algorithm for online metric matching"
+  authors:
+    - family-names: Benenson
+      given-names: Adam
+      orcid: "https://orcid.org/0009-0004-9410-929X"
+  year: 2026
+  url: "https://github.com/abenenson/online-metric-matching/blob/v1.0.0/paper/online-metric-matching.pdf"
