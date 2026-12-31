@@ -1,0 +1,23 @@
+name = "online_metric_matching"
+description = "Lean 4 proof of a (log k)^(4/3+o(1))-competitive algorithm for online metric matching"
+license = "Apache-2.0"
+keywords = ["online algorithms", "online matching", "competitive analysis", "metric spaces"]
+defaultTargets = ["OnlineMetricMatching", "Verify"]
+
+[leanOptions]
+autoImplicit = false
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+
+[[lean_lib]]
+name = "OnlineMetricMatching"
+
+[[lean_lib]]
+name = "Verify"
+
+[[lean_lib]]
+name = "Challenge"
+allowNonModules = true
