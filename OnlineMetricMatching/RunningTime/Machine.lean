@@ -39,7 +39,11 @@ given. Invalid or over-quota queries, tape exhaustion, division by zero or a log
 nonpositive number fail. Success on every tape requires a legal rule on all
 prefixes, assigning distinct copy labels without revising earlier assignments.
 
-**Theorem 1 (`EveryMetric.polynomialMatchingBound`).** One program works for every metric space
+The v2 paper uses this machine in Theorem 2. See `PathAllocation.Statement`
+for the guarantees, `PathAllocation.Cost` for Theorem 1 and
+`PathAllocation.PolynomialTime` for the program and its two tape laws.
+
+**v1 Theorem 1 (`EveryMetric.polynomialMatchingBound`).** One program works for every metric space
 and placement of k ≥ 1 copies on histories of length at most k.
 On every tape and history the total count, setup and all arrivals included, is at most A(k+1)^d.
 For every fixed history of length at most k, expected cost is at most C K^(4/3) (1+ln K)^11 OPT,
