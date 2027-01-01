@@ -1,5 +1,5 @@
 name = "online_metric_matching"
-description = "Lean 4 proof of a (log k)^(4/3+o(1))-competitive algorithm for online metric matching"
+description = "Lean 4 proof of a (log k)^(1+o(1))-competitive algorithm for online metric matching"
 license = "Apache-2.0"
 keywords = ["online algorithms", "online matching", "competitive analysis", "metric spaces"]
 defaultTargets = ["OnlineMetricMatching", "Verify"]

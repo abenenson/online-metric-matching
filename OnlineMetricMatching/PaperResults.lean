@@ -3,9 +3,12 @@ module
 public import OnlineMetricMatching.EveryMetric
 
 /-!
-# Results of the paper in order
+# Results of the v1 paper in order
 
-Theorem 1 gives one program for all metric spaces with a polynomial bound on total running time
+For v2 see `PathAllocation.Statement`, `PathAllocation.Cost` (Theorem 1) and
+`PathAllocation.PolynomialTime` (Theorem 2). All numbering below follows v1.
+
+Theorem 1 of v1 gives one program for all metric spaces with a polynomial bound on total running time
 and a bound on expected cost. The cost guarantee also appears separately
 in the finite lottery model. Lemmas 2–14 follow in paper order.
 Polynomial time here means polynomially many operations on exact reals, not polynomially many bit operations.
@@ -24,7 +27,7 @@ open Finset Function MeasureTheory SegmentGuides
 open Scales (Space L ind)
 open scoped Classical NNReal
 
-/-- Theorem 1. One program meets the total time bound on every tape and
+/-- v1 Theorem 1. One program meets the total time bound on every tape and
 the expected cost bound on every fixed feasible history. -/
 theorem polynomialMatchingBound :
     ∃ (P : RunningTime.Program) (A d : ℕ) (C : ℝ), 0 < C ∧
@@ -33,7 +36,7 @@ theorem polynomialMatchingBound :
         (C * (10 + Real.log k) ^ (4 / 3 : ℝ) * (1 + Real.log (10 + Real.log k)) ^ 11) :=
   EveryMetric.polynomialMatchingBound
 
-/-- Theorem 1, expected cost. One algorithm works for every feasible history. -/
+/-- v1 Theorem 1, expected cost. One algorithm works for every feasible history. -/
 theorem matchingBound :
     ∃ C : ℝ, 0 < C ∧ ∀ (X : Type) [MetricSpace X] (k : ℕ), 1 ≤ k →
       ∀ v : Fin k → X, ∃ p : Algorithm X (Fin k),

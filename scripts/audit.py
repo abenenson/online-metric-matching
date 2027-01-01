@@ -24,18 +24,22 @@ def sources():
         for line in path.read_text().splitlines():
             if line.startswith("public import OnlineMetricMatching."):
                 imports[module].add(line.split()[2])
-            if line.startswith("namespace "):
-                scopes.append(line.split()[1])
+            # Track named scopes for matching end commands. Only a namespace
+            # contributes to a Lean name. Anonymous sections have no name to match.
+            if line.startswith(("namespace ", "section ")):
+                scopes.append(tuple(line.split()[:2]))
             if line.startswith("end "):
-                require(scopes.pop() == line.split()[1], f"Namespace mismatch in {module}")
+                require(scopes and scopes.pop()[1] == line.split()[1],
+                        f"Named scope mismatch in {module}")
             match = re.match(r"^(?:@\[.*?\] )?(private )?"
                              r"(?:theorem|lemma|def|structure|inductive|abbrev) (\S+)", line)
             if match:
-                name = ".".join([*scopes, match[2]])
+                prefix = [n for kind, n in scopes if kind == "namespace"]
+                name = ".".join([*prefix, match[2]])
                 if match[1]:
                     name = f"_private.{module}.0.{name}"
                 names.add((module, name))
-        require(not scopes, f"Unclosed namespace in {module}")
+        require(not scopes, f"Unclosed named scope in {module}")
     seen = set()
     pending = {"OnlineMetricMatching"}
     while pending:
@@ -125,7 +129,7 @@ def audit():
     require(example.startswith("import OnlineMetricMatching\n\nopen OnlineMetricMatching\n\n")
             and client.endswith(example.split("\n\n", 2)[2]), "README and Verify example differ")
     modules, names = sources()
-    arities = statements("statements", 29)
+    arities = statements("statements", 35)
     auxiliary = statements("auxiliary", 41)
     require(arities.keys().isdisjoint(auxiliary), "Overlapping statement lists")
     arities.update(auxiliary)

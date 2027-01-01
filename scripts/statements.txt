@@ -1,3 +1,9 @@
+OnlineMetricMatching.PathAllocation.matchingBound:0
+OnlineMetricMatching.PathAllocation.matchingBoundExplicit:0
+OnlineMetricMatching.PathAllocation.polynomialMatchingBound:0
+OnlineMetricMatching.PathAllocation.polynomialMatchingBoundExplicit:0
+OnlineMetricMatching.PathAllocation.bitProgramBound:0
+OnlineMetricMatching.PathAllocation.rationalProgramBound:0
 OnlineMetricMatching.EveryMetric.polynomialMatchingBound:0
 OnlineMetricMatching.EveryMetric.matchingBound:0
 OnlineMetricMatching.RunningTime.polynomialMatchingBound:0

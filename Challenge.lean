@@ -13,9 +13,14 @@ public import Mathlib.MeasureTheory.Constructions.Pi
 /-!
 # Online matching over Mathlib
 
-The comparator checks both guarantees for every metric space against the
-same public definitions as the library. Each intentional `sorry` marks one
-proof supplied by the library. No proof module imports this file.
+Version 2.0.0 compares two guarantees with leading logarithmic exponent one
+on every metric space. The first gives a finite lottery for each placement.
+The second gives one polynomial-time exact real RAM program on real tapes.
+Version 1.0.0 compared the two exponent-4/3 statements in `EveryMetric`.
+The fair-word and rational replay guarantees remain in the library.
+
+Each intentional `sorry` marks one proof supplied by the library.
+No proof module imports this file.
 -/
 
 @[expose] public section
@@ -251,24 +256,39 @@ def Solves (P : Program) (v : Fin k → X) (T : ℕ) (ratio : ℝ) : Prop :=
 
 end OnlineMetricMatching.RunningTime
 
-namespace OnlineMetricMatching.EveryMetric
+namespace OnlineMetricMatching.PathAllocation
 
-/-- warning: declaration uses `sorry` -/
-#guard_msgs in
-theorem polynomialMatchingBound :
-    ∃ (P : RunningTime.Program) (A d : ℕ) (C : ℝ), 0 < C ∧
+open RunningTime
+
+/-- Shared log-log exponent for the cost and program guarantees. -/
+abbrev logLogPower : ℕ := 13
+
+/-- Expected cost for every fixed feasible history, including zero optimum. -/
+def MatchingBound : Prop :=
+  ∃ C : ℝ, 0 < C ∧ ∀ (X : Type) [MetricSpace X] (k : ℕ), 1 ≤ k →
+    ∀ v : Fin k → X, ∃ p : Algorithm X (Fin k),
+      Competitive v p (C * (10 + Real.log k) * (1 + Real.log (10 + Real.log k)) ^ logLogPower)
+
+/-- A single exact real RAM program with a uniform polynomial step bound. -/
+def PolynomialMatchingBound : Prop :=
+  ∃ (P : Program) (A d : ℕ) (C : ℝ), 0 < C ∧
     ∀ (X : Type) [MetricSpace X] (k : ℕ), 1 ≤ k →
-      ∀ v : Fin k → X, RunningTime.Solves P v (A * (k + 1) ^ d)
-        (C * (10 + Real.log k) ^ (4 / 3 : ℝ) * (1 + Real.log (10 + Real.log k)) ^ 11) := by
-  sorry
+      ∀ v : Fin k → X, Solves P v (A * (k + 1) ^ d)
+        (C * (10 + Real.log k) * (1 + Real.log (10 + Real.log k)) ^ logLogPower)
 
 /-- warning: declaration uses `sorry` -/
 #guard_msgs in
-theorem matchingBound :
+theorem matchingBoundExplicit :
     ∃ C : ℝ, 0 < C ∧ ∀ (X : Type) [MetricSpace X] (k : ℕ), 1 ≤ k →
       ∀ v : Fin k → X, ∃ p : Algorithm X (Fin k),
-        Competitive v p (C * (10 + Real.log k) ^ (4 / 3 : ℝ) *
-          (1 + Real.log (10 + Real.log k)) ^ 11) := by
+        ∀ {n : ℕ} (x : Fin n → X) (h : n ≤ Fintype.card (Fin k)),
+          expected v p x h ≤
+            C * (10 + Real.log k) * (1 + Real.log (10 + Real.log k)) ^ logLogPower * opt v x := by
   sorry
 
-end OnlineMetricMatching.EveryMetric
+/-- warning: declaration uses `sorry` -/
+#guard_msgs in
+theorem polynomialMatchingBound : PolynomialMatchingBound := by
+  sorry
+
+end OnlineMetricMatching.PathAllocation
