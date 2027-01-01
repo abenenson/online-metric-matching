@@ -1,6 +1,6 @@
 # Signed timestamps
 
-DigiCert and FreeTSA are independent timestamp services. [manifest.txt](manifest.txt) lists the SHA-256 digests of 377 files in this release. Both services issued RFC 3161 timestamps for the digest of this list on 31 December 2026. DigiCert recorded 10:39:39 UTC and FreeTSA recorded 10:39:39.934 UTC. This is evidence that these files existed at that time. README.md and CITATION.cff are not on the list.
+DigiCert and FreeTSA are independent timestamp services. [manifest.txt](manifest.txt) lists the SHA-256 digests of 828 files in this release. Both services issued RFC 3161 timestamps for the digest of this list on 1 January 2027. DigiCert recorded 09:11:42 UTC and FreeTSA recorded 09:11:42.969 UTC. This is evidence that these files existed at that time. README.md and CITATION.cff are not on the list.
 
 From the repository root, check the two signatures with OpenSSL.
 
