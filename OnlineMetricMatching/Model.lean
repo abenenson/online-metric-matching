@@ -16,9 +16,10 @@ has to preserve its entire tail on extension. Randomness selects one policy befo
 the input. Finite coins suffice for the cost guarantee. After projection to the
 occupied sites, only finitely many histories have at most as many requests as servers.
 
-`MatchingBound` states the cost guarantee on finite metric spaces and
-`matchingBound_4_3` proves it at exponent 4/3. The main theorems for every metric
-space are `EveryMetric.matchingBound` and `EveryMetric.polynomialMatchingBound`.
+In v1, `MatchingBound` and `matchingBound_4_3` treat finite metrics at exponent 4/3.
+`EveryMetric.matchingBound` and `EveryMetric.polynomialMatchingBound` give
+the v1 results on arbitrary metrics. For v2 see `PathAllocation.Statement`,
+`PathAllocation.Cost` and `PathAllocation.PolynomialTime`.
 -/
 
 @[expose] public section
